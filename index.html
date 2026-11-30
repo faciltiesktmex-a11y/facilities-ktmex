@@ -5375,7 +5375,9 @@ function htPuente_(){
       document.querySelectorAll('input,textarea,select').forEach(function(x){if(!x.disabled)x.disabled=true;});
       document.querySelectorAll('[contenteditable="true"]').forEach(function(x){x.setAttribute('contenteditable','false');});
     },700);
-    // La Gráfica 6 aplica C.tickets directamente durante init(), antes de crear los charts.
+    // Facilities Board: la Gráfica 6 consume window.__HT.tickets directamente
+    // durante init(), antes de construir los gráficos. No inyectar ni sobrescribir
+    // valores mediante un temporizador posterior.
   });
 }
 window.addEventListener('message',function(e){
@@ -5462,12 +5464,12 @@ async function goBoard(){
     datos:{'facilities_projects_board_data':r.datos,'facilities_projects_board_dates':r.fechas,'facilities_custom_sections_v1':r.secciones??null,
       'facilities_hidden_sections_v1':r.ocultas??null,'facilities_scurve_last_week':r.curvaS??null},
     idioma:(LANG==='en'&&LANG_JA&&esJapones_())?'ja':LANG,
-    editable:r.puedeEditar,tickets:r.solicitudes.conteo,
+    editable:r.puedeEditar,tickets:r.solicitudes,
     // En consulta: sin ventana de edición, sin Guardar ni Agregar proyecto, y con los campos bloqueados.
     css:ocultar+(r.puedeEditar?'':' .modal-overlay,.gantt-click-hint,[onclick*="applyWeeks"],[onclick*="openProjectModal(null)"]{display:none!important}'),
     bloquearCampos:!r.puedeEditar,
     aviso:r.puedeEditar?'':'Vista de consulta.',
-    barra:`<b>Facilities Board</b> · solicitudes de ${r.solicitudes.anio}${r.guardado?' · guardado '+escapeHtml(fmtDateTime(r.guardado))+(r.por?' por '+escapeHtml(r.por):''):''}`,
+    barra:`<b>Facilities Board</b> · solicitudes históricas${r.guardado?' · guardado '+escapeHtml(fmtDateTime(r.guardado))+(r.por?' por '+escapeHtml(r.por):''):''}`,
     acciones:r.puedeEditar?`<button class="btn-g" onclick="boardVersiones()"><i class="fas fa-clock-rotate-left" style="margin-right:5px"></i>Versiones</button>`:'',
     guardar:(campo,valor)=>api({action:'guardarFacilitiesBoard',token:SESSION.token,clave:campo,valor})});
   BOARD_VERSIONES=r.versiones||[];
