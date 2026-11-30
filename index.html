@@ -5375,14 +5375,7 @@ function htPuente_(){
       document.querySelectorAll('input,textarea,select').forEach(function(x){if(!x.disabled)x.disabled=true;});
       document.querySelectorAll('[contenteditable="true"]').forEach(function(x){x.setAttribute('contenteditable','false');});
     },700);
-    // Facilities Board: sección 6 con las solicitudes del sistema.
-    if(C.tickets){var intentos=0,t=setInterval(function(){
-      intentos++;
-      try{var p=currentProjects.find(function(x){return x.is_tickets;});
-        if(p){Object.keys(C.tickets).forEach(function(k){p[k]=C.tickets[k];});recomputeTicketsAggregate(p);renderSpecialRows();buildAllCharts(false);clearInterval(t);}}
-      catch(e){}
-      if(intentos>20)clearInterval(t);
-    },500);}
+    // La Gráfica 6 aplica C.tickets directamente durante init(), antes de crear los charts.
   });
 }
 window.addEventListener('message',function(e){

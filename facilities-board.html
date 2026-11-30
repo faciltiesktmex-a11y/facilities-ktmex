@@ -1833,6 +1833,10 @@
                     currentProjects = sanitizeData(JSON.parse(JSON.stringify(initialProjects)));
                 }
 
+                // Los valores históricos del servidor prevalecen sobre cualquier
+                // conteo guardado localmente en la fila especial de solicitudes.
+                applySystemTicketsData();
+
                 if (savedDates) {
                     const dates = JSON.parse(savedDates);
                     document.getElementById('date-last-week').value = dates.lastWeek;
@@ -1857,8 +1861,8 @@
                 const gsheetAutosync = localStorage.getItem(GSHEET_AUTOSYNC_KEY) === 'true';
                 if (gsheetUrl && gsheetAutosync) syncFromGoogleSheet(gsheetUrl, true);
 
-                // Same idea for the Facilities Job Requests row, from the Solicitudes sheet.
-                tkSyncAutoRunOnLoad();
+                // La Gráfica 6 ya recibe su conteo oficial desde el backend.
+                // No ejecutar la antigua sincronización CSV que podía sustituirlo.
             } catch (e) {
                 console.error("Failsafe triggers auto recovery:", e);
                 resetData();
@@ -2490,6 +2494,25 @@
             const closed = TICKET_CLOSED_FIELDS.reduce((s, k) => s + (parseInt(p[k], 10) || 0), 0);
             p.status_last = String(open);
             p.status_curr = String(closed);
+        }
+
+        // KTMEX: la fuente oficial de la Gráfica 6 es el conteo histórico
+        // enviado por getFacilitiesBoard() en window.__HT.tickets.
+        // Se aplica al cargar los datos, antes de construir las gráficas, para
+        // evitar depender de CSV, localStorage o una sincronización posterior.
+        function applySystemTicketsData() {
+            const payload = window.__HT && window.__HT.tickets;
+            if (!payload || typeof payload !== 'object') return false;
+            let liveTk = currentProjects.find(p => p.is_tickets);
+            if (!liveTk) {
+                console.warn('Facilities Board: no existe la fila especial is_tickets; no se pudo aplicar el conteo oficial.');
+                return false;
+            }
+            TICKET_STATUS_FIELDS.forEach(field => {
+                liveTk[field] = Math.max(0, parseInt(payload[field], 10) || 0);
+            });
+            recomputeTicketsAggregate(liveTk);
+            return true;
         }
 
         function updateTicketField(index, field, value) {
