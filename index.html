@@ -1241,6 +1241,7 @@ const LPA_AREAS = {
   <div id="lpaq-access-note" style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:.8rem;color:#1E40AF"></div>
   <!-- V9.4.0: medidores para la administración y la gerencia de Calidad -->
   <div id="lpaq-medidores" style="display:none;margin-bottom:16px"></div>
+  <div id="lpaq-analytics" style="margin-bottom:16px"></div>
 
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
     <div class="card" style="padding:16px">
@@ -1320,6 +1321,10 @@ const LPA_AREAS = {
     <div id="lpaq-audits-history" style="margin-top:12px;overflow-x:auto"></div>
   </div>
 
+  <div id="lpaq-champion-board" class="card" style="display:none;padding:16px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong style="font-size:.9rem">Mis no conformidades · Champion Board</strong><span id="lpaq-champion-area-label" style="font-size:.72rem;color:#64748B"></span></div>
+    <div id="lpaq-champion-nc-table" style="margin-top:12px;overflow-x:auto"></div>
+  </div>
   <div class="card" style="padding:16px">
     <strong style="font-size:.9rem">Nonconformities / No conformidades</strong>
     <div id="lpaq-nc-table" style="margin-top:12px;overflow-x:auto"></div>
@@ -3693,7 +3698,7 @@ let NOTIF_DATA=[]; let NOTIF_TIMER=null; let NOTIF_LAST_UNREAD=0; let NOTIF_CURR
 
 // V8.8.3 — Identificador de la versión de esta interfaz. Sirve para
 // distinguir un problema real de una copia vieja en caché del navegador.
-const FRONTEND_BUILD = '9.19.30';
+const FRONTEND_BUILD = '9.20.0';
 
 let _I18N_APPLYING = false;   // V8.6.5: evita que la traducción se retroalimente
 let LANG = localStorage.getItem('ktmex_lang');
@@ -8157,7 +8162,7 @@ async function loadLpaQDashboard(){
     }
     const month=$('lpaq-month')?.value||'';
     const scope=$('lpaq-scope-all')?.checked?'all':'month';
-    const r=await api({action:'getLpaQualityDashboard',token:SESSION.token,month,scope,refresh:window.LPAQ_REFRESH?'1':''}); window.LPAQ_REFRESH=false;   // V9.19.9: tras programar, sin la memoria de 90 s
+    const r=await api({action:'getLpaQualityDashboard',token:SESSION.token,month,scope,refresh:'1'}); window.LPAQ_REFRESH=false;   // V9.19.9: tras programar, sin la memoria de 90 s
     if(!r.success){toast(r.error||'LPA Quality error','err');if(tbl)tbl.innerHTML='';return;}
     LPAQ_ACCESS=r.access; LPAQ_DASH=r;
     if(Array.isArray(r.catalog)&&r.catalog.length)LPAQ_CATALOG=r.catalog;   // V9.19.5: preguntas vigentes
@@ -8168,6 +8173,8 @@ async function loadLpaQDashboard(){
       (r.avisoCanal?`<div style="font-size:.66rem;color:#475569;margin-top:3px"><i class="fas fa-bell" style="margin-right:4px"></i>${r.avisoCanal}</div>`:'');
     if($('lpaq-admin-pwd-panel'))$('lpaq-admin-pwd-panel').style.display=r.access.qadmin?'':'none';
     lpaqRenderMedidores_(r.medidores);
+    
+    lpaqRenderAnalytics_(r);
     renderLpaQAuditHistory(r.audits||[]);
     if(r.access.qadmin){$('lpaq-question-admin').style.display='';loadLpaQQuestionAdmin();}else{$('lpaq-question-admin').style.display='none';}
     lpaqpRender_(r);   // V9.19.9
@@ -8226,9 +8233,10 @@ function renderLpaQProgram(){
       `<span style="font-size:.7rem;color:#94A3B8">${LANG==='en'?'View only':'Solo consulta'}</span>`;
     const mTxt=LANG==='en'?(r.mTextoEn||r.mTexto||''):(r.mTexto||'');   // V9.19.16: Welding, Estampado o Blanking
     const mapa=r.mPlanta?`<button class="btn-g lpaq-mapa" title="${escapeHtml(mTxt)}" onclick="abrirMapaWelding('${escapeHtml(r.id)}')" style="padding:4px 8px;margin-left:6px;font-size:.7rem;white-space:nowrap"><i class="fas fa-map-marker-alt" style="margin-right:4px;color:#0E7490"></i>${LANG==='en'?'Map':'Mapa'}</button>`:'';
-    const maq=r.mPlanta?`${escapeHtml(r.machine||'')}<div style="font-size:.64rem;color:#0E7490">${escapeHtml(mTxt)}</div>`:(r.machine||'—');
+    const maq=r.mPlanta?`${escapeHtml(r.machine||'')}<div style=\"font-size:.64rem;color:#0E7490\">${escapeHtml(mTxt)}</div>`:escapeHtml(r.machine||'Sin asignar');
     const impr=`<button class="btn-g lpaq-print" title="${LANG==='en'?'Print blank checklist':'Imprimir checklist en blanco'}" onclick="imprimirChecklistLpaQ('${escapeHtml(r.id)}')" style="padding:4px 8px;margin-left:6px;font-size:.7rem"><i class="fas fa-print"></i></button>`;   // V9.19.12
-    return `<tr><td>${r.fechaProgramada||''}</td><td>${r.auditorNombre||r.auditorUsername||''}</td><td>${r.area||''}</td><td>${maq}</td><td>${r.nivel||''}</td><td><span class="badge ${cls}">${st}</span></td><td style="white-space:nowrap">${action}${mapa}${impr}</td></tr>`;
+    const cancelar=LPAQ_ACCESS?.qadmin&&!['Realizada','Vencida realizada','Cancelada'].includes(r.estatus)&&!r.auditId?`<button class="btn-g" onclick="lpaqpCancelar('${escapeHtml(r.id)}')" style="padding:4px 8px;margin-left:5px;color:#B91C1C;border-color:#FCA5A5">Cancelar</button>`:'';
+    return `<tr><td>${r.fechaProgramada||''}</td><td>${r.auditorNombre||r.auditorUsername||''}</td><td>${r.area||''}</td><td>${maq}</td><td>${r.nivel||''}</td><td><span class="badge ${cls}">${st}</span></td><td style="white-space:nowrap">${action}${mapa}${impr}${cancelar}</td></tr>`;
   }).join('')+'</tbody></table>';
 }
 // V9.19.12 — Checklist LPA en blanco para imprimir y llenar en piso.
@@ -8354,7 +8362,7 @@ let LPAQP_PROG=[];
 function lpaqpListar_(){
   const el=$('lpaqp-lista'); if(!el)return;
   const un=($('lpaqp-auditor')?.value||'').toLowerCase(), q=lpaqpNorm_($('lpaqp-buscar')?.value||'');
-  const pend=LPAQP_PROG.filter(p=>!['Realizada','Vencida realizada'].includes(p.estatus)&&!p.auditId);
+  const pend=LPAQP_PROG.filter(p=>!['Realizada','Vencida realizada','Cancelada'].includes(p.estatus)&&!p.auditId);
   let rows;
   if(q)rows=pend.filter(p=>lpaqpNorm_([p.fechaProgramada,p.auditorNombre,p.auditorUsername,p.area,p.machine,p.nivel].join(' ')).includes(q));
   else if(un)rows=pend.filter(p=>String(p.auditorUsername||'').toLowerCase()===un);
@@ -8364,7 +8372,13 @@ function lpaqpListar_(){
   el.innerHTML='<table style="width:100%;border-collapse:collapse;min-width:640px"><thead><tr><th>Fecha</th><th>Auditor</th><th>Área</th><th>Máquina</th><th>Nivel</th><th>Estatus</th><th>Origen</th><th></th></tr></thead><tbody>'+
     rows.slice(0,max).map(p=>`<tr><td>${escapeHtml(p.fechaProgramada||'')}</td><td>${escapeHtml(p.auditorNombre||p.auditorUsername||'')}${p.auditorUsername?'':' <span class="badge b-media">sin cuenta</span>'}</td><td>${escapeHtml(p.area||'')}</td><td>${escapeHtml(p.machine||'—')}</td><td>${escapeHtml(p.nivel||'')}</td><td>${escapeHtml(p.estatus||'')}</td>
       <td style="font-size:.66rem;color:#64748B">${String(p.source||'').indexOf(LPAQP_FUENTE)===0?'Administración':'Calendario'}</td>
-      <td><button class="btn-g" style="padding:4px 9px;color:#B91C1C;border-color:#FCA5A5" onclick="lpaqpCancelar('${escapeHtml(p.id)}')"><i class="fas fa-trash" style="margin-right:4px"></i>Eliminar</button></td></tr>`).join('')+'</tbody></table>'+extra;
+      <td style=\"white-space:nowrap\"><button class=\"btn-g\" style=\"padding:4px 8px\" onclick=\"lpaqpEditarMaquina('${escapeHtml(p.id)}','${escapeHtml(p.machine||'')}')\">Máquina</button> <button class=\"btn-g\" style=\"padding:4px 8px;color:#B91C1C;border-color:#FCA5A5\" onclick=\"lpaqpCancelar('${escapeHtml(p.id)}')\">Cancelar</button></td></tr>`).join('')+'</tbody></table>'+extra;
+}
+async function lpaqpEditarMaquina(id,actual){
+  const machine=prompt('Código de máquina / línea para esta auditoría:',actual||'');if(machine===null)return;
+  const r=await api({action:'lpaqProgramarAuditoria',token:SESSION.token,modo:'actualizarMaquina',id,machine:machine.trim()});
+  if(!r.success){toast(r.error||'No se pudo actualizar la máquina','err');return;}
+  toast('Máquina actualizada','ok');window.LPAQ_REFRESH=true;loadLpaQDashboard();
 }
 function lpaqpNorm_(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
 function lpaqpAuditorCambio(){const o=$('lpaqp-auditor').selectedOptions[0];const n=o&&o.getAttribute('data-nivel');if(n&&['N1','N2','N3','N4'].includes(n))$('lpaqp-nivel').value=n;
@@ -8380,11 +8394,11 @@ async function lpaqpProgramar(){
 }
 async function lpaqpCancelar(id){
   const p=LPAQP_PROG.find(x=>String(x.id)===String(id));
-  const motivo=prompt('Eliminar la auditoría'+(p?' de '+(p.auditorNombre||p.auditorUsername)+' del '+p.fechaProgramada+' ('+p.area+', '+p.nivel+')':'')+'.\nEscribe el motivo:','');
+  const motivo=prompt('Cancelar la auditoría'+(p?' de '+(p.auditorNombre||p.auditorUsername)+' del '+p.fechaProgramada+' ('+p.area+', '+p.nivel+')':'')+'.\nEscribe el motivo de cancelación:','');
   if(motivo===null)return;
   if(!motivo.trim()){toast('Escribe el motivo para eliminar la auditoría.','err');return;}
   try{const r=await api({action:'lpaqProgramarAuditoria',token:SESSION.token,modo:'cancelar',id,motivo:motivo.trim()});
-    if(!r.success){toast(r.error||'No se pudo eliminar','err');return;} toast('Auditoría eliminada','ok'); window.LPAQ_REFRESH=true; loadLpaQDashboard();
+    if(!r.success){toast(r.error||'No se pudo cancelar','err');return;} toast('Auditoría cancelada','ok'); window.LPAQ_REFRESH=true; loadLpaQDashboard();
   }catch(e){toast('Error: '+e.message,'err');}
 }
 function renderLpaQAuditHistory(rows){
@@ -8490,11 +8504,27 @@ async function lpaqQuestionDeactivate(id){
   const r=await api({action:'lpaqManageCatalog',token:SESSION.token,mode:'toggle',id,active:!q.active});
   if(r.success){await loadLpaQQuestionAdmin();loadLpaQDashboard();toast('Catálogo actualizado','ok');}else toast(r.error||'Error','err');
 }
+function lpaqTablaNC_(rows,target){
+  const el=$(target);if(!el)return;
+  if(!rows.length){el.innerHTML='<div style="font-size:.78rem;color:#94A3B8;padding:10px 0">No hay no conformidades para mostrar.</div>';return;}
+  const E=escapeHtml;
+  el.innerHTML=`<table style="width:100%;border-collapse:collapse;min-width:900px"><thead><tr><th>NC</th><th>Área auditada</th><th>Pregunta</th><th>Reacción</th><th>Responsable</th><th>Estado</th><th></th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td class="mono">${E(r.id||'')}</td><td>${E(r.area||'')}</td><td>${E(r.questionId||'')}</td><td><span class="badge ${r.reactionLevel==='A'?'b-ing-rej':r.reactionLevel==='B'?'b-media':'b-pend'}">${E(r.reactionLevel||'')}</span></td><td>${E(r.responsable||'—')}</td><td>${E(r.estatus||'')}</td><td><button class="btn-g" onclick="openLpaQNC('${E(r.id||'')}')" style="padding:5px 8px">Abrir</button></td></tr>`).join('')+'</tbody></table>';
+}
 function renderLpaQNC(){
-  const rows=LPAQ_DASH.nc||[];
-  if(!rows.length){$('lpaq-nc-table').innerHTML='<div style="font-size:.78rem;color:#94A3B8">No nonconformities / Sin no conformidades.</div>';return;}
-  $('lpaq-nc-table').innerHTML=`<table style="width:100%;border-collapse:collapse;min-width:900px"><thead><tr><th>NC</th><th>Area</th><th>Question</th><th>Reaction</th><th>Responsible</th><th>Status</th><th></th></tr></thead><tbody>`+
-  rows.map(r=>`<tr><td class="mono">${r.id||''}</td><td>${r.area||''}</td><td>${r.questionId||''}</td><td><span class="badge ${r.reactionLevel==='A'?'b-ing-rej':r.reactionLevel==='B'?'b-media':'b-pend'}">${r.reactionLevel||''}</span></td><td>${r.responsable||'—'}</td><td>${r.estatus||''}</td><td><button class="btn-g" onclick="openLpaQNC('${r.id}')" style="padding:5px 8px">Open</button></td></tr>`).join('')+'</tbody></table>';
+  const rows=LPAQ_DASH.nc||[];lpaqTablaNC_(rows,'lpaq-nc-table');
+  const box=$('lpaq-champion-board'),areas=LPAQ_ACCESS?.championAreas||[];
+  if(box){box.style.display=areas.length?'':'none';if(areas.length){$('lpaq-champion-area-label').textContent=areas.join(' · ');
+    const own=rows.filter(r=>areas.some(a=>lpaqAreaNorm_(r.areaResponsable)===lpaqAreaNorm_(a))||String(r.championNombre||'').toLowerCase().includes(String(SESSION?.user?.nombre||'').toLowerCase()));
+    lpaqTablaNC_(own,'lpaq-champion-nc-table');}}
+}
+function lpaqAreaNorm_(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');}
+function lpaqRenderAnalytics_(r){
+  const el=$('lpaq-analytics');if(!el)return;const audits=r.audits||[],ncs=r.nc||[],by={};
+  audits.forEach(a=>{const k=String(a.fecha||'').slice(0,7)||'Sin fecha';by[k]=by[k]||{aud:0,nc:0};by[k].aud++;});
+  ncs.forEach(n=>{const k=String(n.fecha||'').slice(0,7)||'Sin fecha';by[k]=by[k]||{aud:0,nc:0};by[k].nc++;});
+  const keys=Object.keys(by).sort().slice(-8),max=Math.max(1,...keys.map(k=>Math.max(by[k].aud,by[k].nc))),E=escapeHtml;
+  el.innerHTML=`<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="font-size:.88rem">Dashboard LPA · actividad mensual</b><span style="font-size:.68rem;color:#64748B">${audits.length} auditorías · ${ncs.length} NC</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:12px">${keys.map(k=>`<div style="border:1px solid #E2E8F0;border-radius:9px;padding:9px"><b style="font-size:.72rem">${E(k)}</b><div style="display:flex;align-items:end;gap:5px;height:62px;margin-top:5px"><div title="Auditorías: ${by[k].aud}" style="flex:1;height:${Math.max(4,by[k].aud*100/max)}%;background:#2563EB;border-radius:4px 4px 0 0"></div><div title="NC: ${by[k].nc}" style="flex:1;height:${Math.max(4,by[k].nc*100/max)}%;background:#DC2626;border-radius:4px 4px 0 0"></div></div><div style="display:flex;justify-content:space-between;font-size:.66rem;color:#64748B"><span>A: ${by[k].aud}</span><span>NC: ${by[k].nc}</span></div></div>`).join('')||'<div style="font-size:.75rem;color:#94A3B8">Sin datos disponibles.</div>'}</div><div style="font-size:.66rem;color:#64748B;margin-top:8px"><span style="color:#2563EB">■</span> Auditorías &nbsp; <span style="color:#DC2626">■</span> No conformidades</div></div>`;
 }
 async function generateLpaQPilotProgram(){
   const r=await api({action:'generateLpaQualityProgram',token:SESSION.token});
@@ -8613,9 +8643,11 @@ function renderLpaQChecklist(){
       <input class="inp lpaq-owner" placeholder="Assigned executor / Responsable ejecutor (optional)" style="margin-top:8px">
       <textarea class="inp lpaq-accion" rows="2" placeholder="Corrective action / Acción para corregirla *" style="margin-top:8px"></textarea>
       <label style="display:block;font-size:.72rem;font-weight:700;color:#9A3412;margin-top:8px">Photo of the nonconformity / Foto de la no conformidad *</label>
-      <input class="inp lpaq-photo" type="file" accept="image/*" style="margin-top:4px" onchange="lpaqVistaFoto_(this)">
-      <div class="lpaq-falta-foto" style="display:none;font-size:.72rem;font-weight:700;color:#B91C1C;margin-top:4px"><i class="fas fa-camera" style="margin-right:5px"></i>${LANG==='en'?'Take or choose the photo: the audit cannot be saved without it.':'Toma o elige la foto: sin ella la auditoría no se puede guardar.'}</div>
-      <img class="lpaq-photo-prev" alt="" style="display:none;max-width:160px;max-height:120px;border-radius:8px;border:1px solid #FED7AA;margin-top:6px;object-fit:cover">
+      <input class="inp lpaq-photo" type="file" accept="image/*" multiple style="display:none" onchange="lpaqVistaFoto_(this)">
+       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn-g" onclick="lpaqPhotoPick_(this,'camera')"><i class="fas fa-camera" style="margin-right:5px"></i>Tomar fotografía</button><button type="button" class="btn-g" onclick="lpaqPhotoPick_(this,'device')"><i class="fas fa-upload" style="margin-right:5px"></i>Subir desde dispositivo</button></div>
+       <div style="font-size:.66rem;color:#64748B;margin-top:4px">Obligatorio: de 1 a 3 fotografías por cada NOK.</div>
+       <div class="lpaq-falta-foto" style="display:none;font-size:.72rem;font-weight:700;color:#B91C1C;margin-top:4px"><i class="fas fa-camera" style="margin-right:5px"></i>Selecciona de 1 a 3 fotografías.</div>
+       <div class="lpaq-photo-prevs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
       ${q.reaction==='D'?'<textarea class="inp lpaq-just" rows="2" placeholder="Technical justification / Justificación técnica *" style="margin-top:8px"></textarea>':''}
     </div>
    </div>`).join('');
@@ -8628,10 +8660,10 @@ function lpaqFaltantes_(){
   qs.forEach(q=>{
     const res=document.querySelector(`input[name="lpaq-${q.id}"]:checked`)?.value||'';
     const cc=document.querySelector(`.lpaq-item[data-qid="${q.id}"]`), ff=cc&&cc.querySelector('.lpaq-falta-foto');   // V9.19.29: aviso de foto en la tarjeta
-    if(ff)ff.style.display=(res==='NOK'&&!(cc.querySelector('.lpaq-photo')?.files?.length))?'':'none';
+    const nf=cc?.querySelector('.lpaq-photo')?.files?.length||0;if(ff)ff.style.display=(res==='NOK'&&(nf<1||nf>3))?'':'none';
     if(!res){sinResp++;return;}
     if(res==='NOK'){const c=document.querySelector(`.lpaq-item[data-qid="${q.id}"]`); if(!c)return;
-      const ok=(c.querySelector('.lpaq-finding')?.value.trim())&&(c.querySelector('.lpaq-resp-area')?.value)&&(c.querySelector('.lpaq-photo')?.files?.length)&&(c.querySelector('.lpaq-accion')?.value.trim())&&(q.reaction!=='D'||c.querySelector('.lpaq-just')?.value.trim());
+      const ok=(c.querySelector('.lpaq-finding')?.value.trim())&&(c.querySelector('.lpaq-resp-area')?.value)&&((c.querySelector('.lpaq-photo')?.files?.length||0)>=1&&(c.querySelector('.lpaq-photo')?.files?.length||0)<=3)&&(c.querySelector('.lpaq-accion')?.value.trim())&&(q.reaction!=='D'||c.querySelector('.lpaq-just')?.value.trim());
       if(!ok)ncInc++;}
   });
   return {total:qs.length,sinResp,ncInc,sinParte:!($('lpaq-part')?.value||'').trim()};
@@ -8649,12 +8681,16 @@ function lpaqActualizarGuardar_(){
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#lpaq-checklist'))lpaqActualizarGuardar_();},true);
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#lpaq-checklist'))lpaqActualizarGuardar_();},true);
 // V9.19.18: vista previa de una foto elegida en un <input type=file>.
+function lpaqPhotoPick_(btn,mode){
+  const card=btn.closest('.lpaq-item'),input=card?.querySelector('.lpaq-photo');if(!input)return;
+  if(mode==='camera')input.setAttribute('capture','environment');else input.removeAttribute('capture');
+  input.click();
+}
 function lpaqVistaFoto_(inp,sel){
-  const img=sel?$(sel):inp.parentElement.querySelector('.lpaq-photo-prev'); if(!img)return;
-  const f=inp.files&&inp.files[0];
-  if(img.dataset.url){try{URL.revokeObjectURL(img.dataset.url);}catch(e){} img.dataset.url='';}
-  if(!f){img.removeAttribute('src');img.style.display='none';return;}
-  const u=URL.createObjectURL(f); img.dataset.url=u; img.src=u; img.style.display='';
+  const box=inp.closest('.lpaq-item')?.querySelector('.lpaq-photo-prevs');if(!box)return;
+  box.querySelectorAll('img[data-url]').forEach(i=>{try{URL.revokeObjectURL(i.dataset.url);}catch(e){}});box.innerHTML='';
+  const files=Array.from(inp.files||[]);if(files.length>3){inp.value='';toast('Máximo 3 fotografías por NOK.','err');return;}
+  files.forEach(f=>{const u=URL.createObjectURL(f),img=document.createElement('img');img.src=u;img.dataset.url=u;img.alt='Evidence';img.style.cssText='width:105px;height:82px;object-fit:cover;border-radius:7px;border:1px solid #FED7AA';box.appendChild(img);});lpaqActualizarGuardar_();
 }
 function toggleLpaQNC(qid,on,clearWhenHidden=false){
   const el=$('lpaq-nc-'+qid); if(!el) return;
@@ -8667,9 +8703,9 @@ function toggleLpaQNC(qid,on,clearWhenHidden=false){
     const respArea=el.querySelector('.lpaq-resp-area');
     const photo=el.querySelector('.lpaq-photo');
     const just=el.querySelector('.lpaq-just');
-    const accion=el.querySelector('.lpaq-accion'), prev=el.querySelector('.lpaq-photo-prev');
+    const accion=el.querySelector('.lpaq-accion'), prev=el.querySelector('.lpaq-photo-prevs');
     if(accion) accion.value='';
-    if(prev){prev.removeAttribute('src');prev.style.display='none';}
+    if(prev)prev.innerHTML='';
     if(finding) finding.value='';
     if(owner) owner.value='';
     if(respArea) respArea.value='';
@@ -8696,15 +8732,15 @@ async function submitLpaQuality(){
       const finding=card.querySelector('.lpaq-finding')?.value.trim()||'';
       const owner=card.querySelector('.lpaq-owner')?.value.trim()||'';
       const respArea=card.querySelector('.lpaq-resp-area')?.value||'';
-      const file=card.querySelector('.lpaq-photo')?.files?.[0];
+      const files=Array.from(card.querySelector('.lpaq-photo')?.files||[]);
       const accion=card.querySelector('.lpaq-accion')?.value.trim()||'';
-      if(!finding||!respArea||!file||!accion){toast(`${q.id}: Finding, responsible area, photo and corrective action are required / Hallazgo, área responsable, foto y acción correctiva son obligatorios`,'err');return;}
+      if(!finding||!respArea||files.length<1||files.length>3||!accion){toast(`${q.id}: Hallazgo, área responsable, acción correctiva y de 1 a 3 fotografías son obligatorios`,'err');return;}
       resp.accion=accion;
       if(q.reaction==='D' && !(card.querySelector('.lpaq-just')?.value.trim())){toast(`${q.id}: Technical justification required`,'err');return;}
-      if(file.size>FOTO_TAM_ORIGINAL_MAX){toast(`${q.id}: Photo exceeds 40 MB`,'err');return;}
+      if(files.some(f=>f.size>10*1024*1024)||files.reduce((n,f)=>n+f.size,0)>18*1024*1024){toast(`${q.id}: Las fotografías deben ser de máximo 10 MB cada una y 18 MB en total.`,'err');return;}
       resp.finding=finding;resp.responsable=owner;resp.areaResponsable=respArea;
       resp.justificacion=card.querySelector('.lpaq-just')?.value.trim()||'';
-      resp.fotoName=file.name;resp.fotoBase64=await fileToBase64(file);
+      resp.fotos=[];for(const file of files){resp.fotos.push({fotoName:file.name,fotoBase64:await fileToBase64(file)});}
     }
     responses.push(resp);
   }
@@ -8736,31 +8772,35 @@ function openLpaQNC(id){
     fila(en?'Corrective action':'Acción correctiva',r.accion)+
     fila(en?'Due date':'Fecha compromiso',lpaqFechaTxt_(r.fechaCompromiso))+
     fila(en?'Closure comment':'Comentario de cierre',r.comentarioCierre)+
-    (r.auditId||r.folio?`<button class="btn-g" style="margin-top:7px;padding:5px 10px" onclick="lpaqVerAuditoria('${E(r.auditId||'')}','${E(r.folio||'')}')"><i class="fas fa-list-check" style="margin-right:5px"></i>${en?'View full audit':'Ver auditoría completa'}</button>`:'');
-  $('lpaqn-fotos').innerHTML=lpaqFotoNC_(en?'Nonconformity photo':'Foto de la no conformidad',r.fotoHallazgoURL,r.auditorNombre,id,'hallazgo')+
-    lpaqFotoNC_(en?'Closure evidence':'Evidencia de cierre',r.evidenciaCierreURL,r.estatus==='Pendiente de validación'?(en?'Pending validation':'Pendiente de validación'):(r.validadoPor?(en?'Validated by: ':'Validó: ')+r.validadoPor:''),id,'cierre');
+    ((r.auditId||r.folio)&&(LPAQ_ACCESS?.qadmin||LPAQ_ACCESS?.gerencia||(LPAQ_ACCESS?.areas||[]).some(a=>lpaqAreaNorm_(a)===lpaqAreaNorm_(r.area)))?`<button class="btn-g" style="margin-top:7px;padding:5px 10px" onclick="lpaqVerAuditoria('${E(r.auditId||'')}','${E(r.folio||'')}')"><i class="fas fa-list-check" style="margin-right:5px"></i>${en?'View full audit':'Ver auditoría completa'}</button>`:'');
+  const fotos=lpaqFotosNC_(r);
+  if(LPAQ_ACCESS?.qadmin){const areas=LPAQ_ACCESS.areas||[];$('lpaqn-info').innerHTML+=`<div style="margin-top:10px;padding:9px;border:1px dashed #94A3B8;border-radius:9px"><b style="font-size:.75rem">Reasignar no conformidad (administrador)</b><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px"><select id="lpaqn-reassign-area" class="inp" style="flex:1;min-width:170px">${areas.map(a=>`<option value="${E(a)}" ${lpaqAreaNorm_(a)===lpaqAreaNorm_(r.areaResponsable)?'selected':''}>${E(a)}</option>`).join('')}</select><button class="btn-p" onclick="lpaqReasignarNC('${E(id)}')">Reasignar</button></div></div>`;}
+  $('lpaqn-fotos').innerHTML=fotos.map((u,i)=>lpaqFotoNC_('Evidencia del auditor '+(i+1),u,r.auditorNombre,id,'hallazgo',i)).join('')+
+    lpaqFotoNC_('Evidencia de cierre',r.evidenciaCierreURL,r.estatus==='Pendiente de validación'?'Pendiente de validación':(r.validadoPor?'Validó: '+r.validadoPor:''),id,'cierre',0);
   lpaqCargarFotosNC_($('lpaqn-fotos'));
   const pv=$('lpaqn-photo-prev'); if(pv){pv.removeAttribute('src');pv.style.display='none';}
   $('lpaqn-action').value=r.accion||'';$('lpaqn-owner').value=r.responsable||'';$('lpaqn-due').value=r.fechaCompromiso||'';$('lpaqn-comment').value='';
   $('lpaqn-photo').value='';$('modal-lpaq-nc').style.display='flex';
 }
+function lpaqFotosNC_(r){let a=[];try{a=Array.isArray(r.fotoHallazgoURLs)?r.fotoHallazgoURLs:JSON.parse(r.fotoHallazgoURLs||'[]');}catch(e){}if(!a.length&&r.fotoHallazgoURL)a=[r.fotoHallazgoURL];return a.filter(Boolean).slice(0,3);}
+async function lpaqReasignarNC(id){const area=$('lpaqn-reassign-area')?.value||'';if(!area)return;if(!confirm('¿Reasignar '+id+' al Champion del área '+area+'?'))return;const r=await api({action:'updateLpaQualityNC',token:SESSION.token,id,mode:'reassign',areaResponsable:area});if(!r.success){toast(r.error||'No se pudo reasignar','err');return;}toast('No conformidad reasignada','ok');window.LPAQ_REFRESH=true;await loadLpaQDashboard();openLpaQNC(id);}
 function lpaqFechaTxt_(f){const k=String(f||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(k)?k:String(f||'');}
 // V9.19.18/29: tarjeta con la foto. La imagen la entrega el sistema (no depende de que el champion pueda abrir Drive).
-function lpaqFotoNC_(titulo,url,pie,ncId,cual){
+function lpaqFotoNC_(titulo,url,pie,ncId,cual,index=0){
   const E=escapeHtml;
   if(!url)return `<div class="lpaqn-foto" style="border:1px dashed #CBD5E1;border-radius:10px;padding:10px;font-size:.72rem;color:#94A3B8"><b style="color:#475569">${E(titulo)}</b><br>${LANG==='en'?'No photo recorded.':'Sin foto registrada.'}</div>`;
   return `<div class="lpaqn-foto" style="border:1px solid #E2E8F0;border-radius:10px;padding:8px;font-size:.72rem"><b style="color:#0F172A">${E(titulo)}</b>
-    <div class="lpaqn-img" data-nc="${E(ncId||'')}" data-cual="${E(cual||'hallazgo')}" style="margin-top:6px;min-height:90px;display:flex;align-items:center;justify-content:center;background:#F1F5F9;border-radius:8px;color:#64748B"><i class="fas fa-spinner fa-spin" style="margin-right:6px"></i>${LANG==='en'?'Loading photo…':'Cargando foto…'}</div>
+    <div class="lpaqn-img" data-nc="${E(ncId||'')}" data-cual="${E(cual||'hallazgo')}" data-index="${Number(index)||0}" style="margin-top:6px;min-height:90px;display:flex;align-items:center;justify-content:center;background:#F1F5F9;border-radius:8px;color:#64748B"><i class="fas fa-spinner fa-spin" style="margin-right:6px"></i>${LANG==='en'?'Loading photo…':'Cargando foto…'}</div>
     <a href="${E(url)}" target="_blank" rel="noopener" style="color:#1D4ED8;font-weight:600;display:inline-block;margin-top:4px">${LANG==='en'?'Open in Drive':'Abrir en Drive'}</a>${pie?'<div style="color:#64748B;margin-top:2px">'+E(pie)+'</div>':''}</div>`;
 }
 const LPAQ_FOTO_CACHE={};
 async function lpaqCargarFotosNC_(cont){
   if(!cont)return;
   for(const box of cont.querySelectorAll('.lpaqn-img[data-nc]')){
-    const k=box.dataset.nc+'|'+box.dataset.cual;
+    const k=box.dataset.nc+'|'+box.dataset.cual+'|'+(box.dataset.index||'0');
     try{
       let r=LPAQ_FOTO_CACHE[k];
-      if(!r){r=await api({action:'lpaqFotoNC',token:SESSION.token,id:box.dataset.nc,cual:box.dataset.cual}); if(r&&r.success)LPAQ_FOTO_CACHE[k]=r;}
+      if(!r){r=await api({action:'lpaqFotoNC',token:SESSION.token,id:box.dataset.nc,cual:box.dataset.cual,index:Number(box.dataset.index||0)}); if(r&&r.success)LPAQ_FOTO_CACHE[k]=r;}
       if(r&&r.success&&r.dataUrl){box.innerHTML='';const img=document.createElement('img');img.src=r.dataUrl;img.alt='';img.style.cssText='width:100%;max-height:260px;object-fit:contain;border-radius:8px;cursor:zoom-in';
         img.onclick=()=>{const w=window.open('');if(w){w.document.write('<title>Foto</title><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="'+r.dataUrl+'" style="max-width:100%;max-height:100vh"></body>');}};
         box.appendChild(img);}
@@ -8784,14 +8824,14 @@ async function lpaqVerAuditoria(auditId,folio){
         <div><b>${en?'Date':'Fecha'}:</b> ${E(a.fecha)}</div><div><b>${en?'Area':'Área'}:</b> ${E(a.area)}</div><div><b>${en?'Level':'Nivel'}:</b> ${E(a.nivel)}</div>
         <div><b>Auditor:</b> ${E(a.auditor)}</div><div><b>${en?'Part number':'No. de parte'}:</b> ${E(a.parte||'—')}</div><div><b>${en?'Line / machine':'Línea / máquina'}:</b> ${E(a.linea||'—')}</div>
         <div><b>OK:</b> ${E(String(a.ok??''))} · <b>NOK:</b> ${E(String(a.nok??''))} · <b>N/A:</b> ${E(String(a.na??''))}</div></div>`+
-      (r.respuestas.length?r.respuestas.map(x=>{const t=en&&x.en?x.en:(x.es||x.en||x.questionId);
+      ((r.respuestas||[]).length?(r.respuestas||[]).map(x=>{const cq=(LPAQ_CATALOG||[]).find(q=>String(q.id)===String(x.questionId));const esTxt=(x.es&&String(x.es).trim()&&!String(x.es).trim().startsWith('LPAQ-'))?x.es:(cq?.es||x.questionId);const enTxt=(x.en&&String(x.en).trim()&&!String(x.en).trim().startsWith('LPAQ-'))?x.en:(cq?.en||esTxt);const t=en?enTxt:esTxt;
         return `<div style="border:1px solid ${x.resultado==='NOK'?'#FCA5A5':'#E2E8F0'};background:${x.resultado==='NOK'?'#FEF2F2':'#fff'};border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:.76rem">
           <div style="display:flex;justify-content:space-between;gap:8px"><span style="color:#64748B;font-size:.68rem">${E(x.questionId)} · ${E(x.category)} · Reaction ${E(x.reaction)}</span><b style="color:${col[x.resultado]||'#334155'}">${E(x.resultado)}</b></div>
           <div style="margin-top:3px;color:#0F172A">${E(t)}</div>
           ${x.comentario?`<div style="margin-top:5px;color:#1E40AF"><i class="fas fa-comment" style="margin-right:5px"></i>${E(x.comentario)}</div>`:''}
           ${x.hallazgo?`<div style="margin-top:5px"><b>${en?'Finding':'Hallazgo'}:</b> ${E(x.hallazgo)}</div>`:''}
           ${x.nc?`<div style="margin-top:5px;font-size:.72rem;color:#475569"><b>${E(x.nc.id)}</b> · ${E(x.nc.estatus)} · ${E(x.nc.areaResponsable)}${x.nc.championNombre?' · '+E(x.nc.championNombre):''}${x.nc.accion?'<br><b>'+(en?'Action':'Acción')+':</b> '+E(x.nc.accion):''}${x.nc.fechaCompromiso?' · '+(en?'due ':'compromiso ')+E(x.nc.fechaCompromiso):''}</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-top:6px">${x.nc.tieneFoto?lpaqFotoNC_(en?'Nonconformity photo':'Foto de la no conformidad','#','',x.nc.id,'hallazgo'):''}${x.nc.tieneCierre?lpaqFotoNC_(en?'Closure evidence':'Evidencia de cierre','#','',x.nc.id,'cierre'):''}</div>`:''}
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-top:6px">${(x.nc.fotosCount||0)>0?Array.from({length:Math.min(3,x.nc.fotosCount)},(_,i)=>lpaqFotoNC_('Evidencia del auditor '+(i+1),'#','',x.nc.id,'hallazgo',i)).join(''):''}${x.nc.tieneCierre?lpaqFotoNC_(en?'Closure evidence':'Evidencia de cierre','#','',x.nc.id,'cierre'):''}</div>`:''}
         </div>`;}).join(''):`<div style="font-size:.76rem;color:#94A3B8">${en?'This audit has no answers recorded.':'Esta auditoría no tiene respuestas registradas.'}</div>`);
     b.querySelectorAll('.lpaqn-foto a[href="#"]').forEach(x=>x.remove());
     lpaqCargarFotosNC_(b);
