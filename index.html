@@ -3698,7 +3698,7 @@ let NOTIF_DATA=[]; let NOTIF_TIMER=null; let NOTIF_LAST_UNREAD=0; let NOTIF_CURR
 
 // V8.8.3 — Identificador de la versión de esta interfaz. Sirve para
 // distinguir un problema real de una copia vieja en caché del navegador.
-const FRONTEND_BUILD = '9.20.0';
+const FRONTEND_BUILD = '9.20.2';
 
 let _I18N_APPLYING = false;   // V8.6.5: evita que la traducción se retroalimente
 let LANG = localStorage.getItem('ktmex_lang');
@@ -15924,7 +15924,7 @@ function checklistMonthLabel(v){
 function checklistTime(v){if(!v)return '—';const d=new Date(v);return isNaN(d)?String(v).slice(11,16):d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
 function configureChecklistReports(canAll,areas){
   const card=$('chk-report-card');if(!card)return;const allowed=canAll?['Subestaciones','Cuarto de Bombas','Cuarto de Máquinas','Compresores','Inspección General']:areas;
-  if(!allowed.length){card.style.display='none';return;}card.style.display='';$('chk-report-area').innerHTML=allowed.map(a=>`<option>${chkEsc(a)}</option>`).join('')+((allowed.includes('Cuarto de Bombas')||allowed.includes('Cuarto de Máquinas'))?`<option>${AGUA_AREA}</option>`:'');try{energiaToggleSelectores_();}catch(e){}if(!$('chk-report-month').value)$('chk-report-month').value=new Date().toISOString().slice(0,7);
+  if(!allowed.length){card.style.display='none';return;}card.style.display='';$('chk-report-area').innerHTML=allowed.map(a=>`<option>${chkEsc(a)}</option>`).join('')+((allowed.includes('Cuarto de Bombas')||allowed.includes('Cuarto de Máquinas'))?`<option>${AGUA_AREA}</option>`:'')+(allowed.includes('Cuarto de Bombas')?`<option>${AGUA_BOMBAS_AREA}</option>`:'');try{energiaToggleSelectores_();}catch(e){}if(!$('chk-report-month').value)$('chk-report-month').value=new Date().toISOString().slice(0,7);
 }
 async function openChecklistDetail(id){
   if(!SESSION||!navigator.onLine){toast('El detalle histórico requiere conexión','err');return;}
@@ -15940,6 +15940,7 @@ async function loadChecklistMonthlyReport(){
   if(area==='Subestaciones'){return loadReporteEnergia_(month);}
   // V9.2.0: reporte de agua, con consumo y reposición.
   if(area===AGUA_AREA){return loadReporteAgua_(month);}
+  if(area===AGUA_BOMBAS_AREA){return loadReporteAguaBombas_(month);}
   $('chk-report-content').innerHTML='<p>Generando reporte…</p>';
   const r=await api({action:'getChecklistMonthlyReport',token:SESSION.token,area,month});if(!r.success){$('chk-report-content').innerHTML='';toast(r.error||'No disponible','err');return;}
   CHK_REPORT_DATA=r;ENERGIA_DATA=null;AGUA_DATA=null;renderChecklistMonthlyReport(r);$('chk-report-actions').style.display='flex';
@@ -15958,7 +15959,7 @@ let ENERGIA_DATA=null;
 function energiaToggleSelectores_(){
   const s=$('energia-selectores'), a=$('agua-selectores'), v=$('chk-report-area').value;
   if(s)s.style.display=(v==='Subestaciones')?'inline-flex':'none';
-  if(a)a.style.display=(v===AGUA_AREA)?'inline-flex':'none';
+  if(a)a.style.display=(v===AGUA_AREA||v===AGUA_BOMBAS_AREA)?'inline-flex':'none';
 }
 
 function energiaFmt_(n,dec){
@@ -16181,6 +16182,7 @@ function exportarReporteEnergia_(){
 // en barras lado a lado, por día, semana o mes, y separados por turno.
 // ══════════════════════════════════════════════════════════════
 const AGUA_AREA='Agua (consumo y reposición)';
+const AGUA_BOMBAS_AREA='Cuarto de Bombas (reposición y purga)';
 let AGUA_DATA=null;
 const AGUA_MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 
@@ -16200,6 +16202,62 @@ async function loadReporteAgua_(month){
     renderReporteAgua_(r);
     $('chk-report-actions').style.display='flex';
   }catch(e){$('chk-report-content').innerHTML='';toast('Error: '+e.message,'err');}
+}
+
+async function loadReporteAguaBombas_(month){
+  $('chk-report-content').innerHTML='<p>Generando reporte del Cuarto de Bombas…</p>';
+  try{
+    const r=await api({action:'getReporteAguaBombas',token:SESSION.token,month,
+      turno:$('agua-turno').value,periodo:$('agua-periodo').value});
+    if(!r.success){$('chk-report-content').innerHTML='';toast(r.error||'No disponible','err');return;}
+    AGUA_DATA=r; ENERGIA_DATA=null; CHK_REPORT_DATA=null;
+    renderReporteAguaBombas_(r);
+    $('chk-report-actions').style.display='flex';
+  }catch(e){$('chk-report-content').innerHTML='';toast('Error: '+e.message,'err');}
+}
+
+function renderReporteAguaBombas_(r){
+  const nombrePeriodo={dia:'por día',semana:'por semana',mes:'por mes'}[r.periodo];
+  const alcance=r.periodo==='mes'?('año '+r.anio):(AGUA_MESES[Number(r.mes.slice(5,7))-1]+' '+r.anio);
+  const f2=v=>(v===null||v===undefined)?'—':energiaFmt_(v);
+  const filas=(r.filas||[]).map((x,i)=>`<tr style="background:${i%2?'#F8FAFC':'#FFF'}">
+    <td style="padding:6px 9px">${escapeHtml(aguaEtiqueta_(r,x.clave))}</td>
+    <td style="padding:6px 9px;text-align:right;color:#0F766E;font-weight:700">${x.conReposicion?f2(x.reposicion):'—'}</td>
+    <td style="padding:6px 9px;text-align:right;color:#D97706;font-weight:700">${x.conPurga?f2(x.purga):'—'}</td>
+    <td style="padding:6px 9px;text-align:right">${f2(x.balance)}</td>
+    <td style="padding:6px 9px;text-align:right">${x.porcentajePurga===null?'—':x.porcentajePurga+' %'}</td></tr>`).join('');
+  $('chk-report-content').innerHTML=`<div id="chk-print-area">
+    <div style="border-bottom:2px solid #0F2A4A;padding-bottom:8px;margin-bottom:12px">
+      <b style="font-size:1.02rem">KTMEX · Facilities — Cuarto de Bombas: Agua de Reposición vs. Válvula de Purga</b>
+      <div style="font-size:.76rem;color:#475569">${escapeHtml(r.turno)} · ${nombrePeriodo} · ${escapeHtml(alcance)} · m³</div>
+    </div>
+    ${(r.avisos||[]).map(a=>`<div style="padding:8px 10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;font-size:.72rem;color:#92400E;margin-bottom:10px">${escapeHtml(a)}</div>`).join('')}
+    ${(r.filas||[]).length?`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      ${[['Agua de reposición',f2(r.totalReposicion)+' m³','#0F766E'],['Volumen purgado',f2(r.totalPurga)+' m³','#D97706'],['Balance reposición − purga',f2(r.balance)+' m³','#1D4ED8'],['Purga / reposición',r.porcentajePurga===null?'—':r.porcentajePurga+' %','#475569']].map(k=>`<div style="padding:9px 13px;border-radius:9px;background:#F8FAFC;border:1px solid #E2E8F0;min-width:145px"><div style="font-size:1.05rem;font-weight:800;color:${k[2]}">${k[1]}</div><div style="font-size:.66rem;color:#64748B">${k[0]}</div></div>`).join('')}
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">
+      <div style="flex:1 1 320px;overflow-x:auto"><table style="border-collapse:collapse;font-size:.74rem;width:100%;border:1px solid #CBD5E1">
+        <thead><tr><th style="padding:7px 9px;background:#0F2A4A;color:#FFF;text-align:left">Periodo</th><th style="padding:7px 9px;background:#0F2A4A;color:#FFF;text-align:right">Reposición (m³)</th><th style="padding:7px 9px;background:#0F2A4A;color:#FFF;text-align:right">Purga (m³)</th><th style="padding:7px 9px;background:#0F2A4A;color:#FFF;text-align:right">Balance (m³)</th><th style="padding:7px 9px;background:#0F2A4A;color:#FFF;text-align:right">Purga / reposición</th></tr></thead>
+        <tbody>${filas}</tbody><tfoot><tr style="font-weight:700"><td style="padding:7px 9px;background:#E2E8F0">TOTAL</td><td style="padding:7px 9px;background:#E2E8F0;text-align:right">${f2(r.totalReposicion)}</td><td style="padding:7px 9px;background:#E2E8F0;text-align:right">${f2(r.totalPurga)}</td><td style="padding:7px 9px;background:#E2E8F0;text-align:right">${f2(r.balance)}</td><td style="padding:7px 9px;background:#E2E8F0;text-align:right">${r.porcentajePurga===null?'—':r.porcentajePurga+' %'}</td></tr></tfoot>
+      </table></div>
+      <div style="flex:1 1 440px;border:1px solid #CBD5E1;border-radius:6px;padding:10px;background:#fff"><div style="text-align:center;font-weight:700;font-size:.9rem;color:#0F172A;margin-bottom:6px">Volumen de reposición y purga ${nombrePeriodo}</div><div style="position:relative;height:320px"><canvas id="agua-bombas-chart"></canvas></div></div>
+    </div>`:'<div style="padding:24px;text-align:center;color:#94A3B8;font-size:.82rem">No hay lecturas para este turno y periodo.</div>'}
+  </div>`;
+  if((r.filas||[]).length)setTimeout(()=>dibujarGraficaAguaBombas_(r),0);
+}
+
+function dibujarGraficaAguaBombas_(r){
+  const c=$('agua-bombas-chart');if(!c)return;
+  const datos=r.filas||[],dpr=window.devicePixelRatio||1,rect=c.getBoundingClientRect(),w=Math.max(360,rect.width),h=320;
+  c.width=w*dpr;c.height=h*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+  const pL=48,pR=12,pT=24,pB=58,maxV=Math.max(1,...datos.map(x=>Math.max(x.reposicion||0,x.purga||0)));
+  const paso=Math.pow(10,Math.floor(Math.log10(maxV))),tope=Math.ceil(maxV/paso)*paso,y=v=>pT+(tope-v)*(h-pT-pB)/tope;
+  g.font='10px sans-serif';g.textAlign='right';for(let k=0;k<=5;k++){const v=tope*k/5,py=y(v);g.strokeStyle='#E2E8F0';g.beginPath();g.moveTo(pL,py);g.lineTo(w-pR,py);g.stroke();g.fillStyle='#475569';g.fillText(v>=10?Math.round(v):v.toFixed(1),pL-6,py+3);}
+  g.save();g.translate(12,pT+(h-pT-pB)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillStyle='#334155';g.fillText('m³',0,0);g.restore();
+  const grupo=(w-pL-pR)/Math.max(1,datos.length),bw=Math.max(3,Math.min(26,grupo*.32));
+  datos.forEach((x,i)=>{const cx=pL+i*grupo+grupo/2;[[x.reposicion,'#0F766E',-1,x.conReposicion],[x.purga,'#D97706',1,x.conPurga]].forEach(b=>{if(!b[3])return;const bx=cx+(b[2]<0?-bw-1:1),by=y(Math.max(0,b[0]));g.fillStyle=b[1];g.fillRect(bx,by,bw,(h-pB)-by);});g.save();g.translate(cx,h-pB+10);g.rotate(-Math.PI/4);g.textAlign='right';g.fillStyle='#334155';g.font='9px sans-serif';g.fillText(aguaEtiqueta_(r,x.clave),0,0);g.restore();});
+  g.textAlign='left';g.font='10px sans-serif';g.fillStyle='#0F766E';g.fillRect(pL,7,12,10);g.fillStyle='#334155';g.fillText('Agua de reposición',pL+16,16);g.fillStyle='#D97706';g.fillRect(pL+145,7,12,10);g.fillStyle='#334155';g.fillText('Válvula de Purga',pL+161,16);
 }
 
 function renderReporteAgua_(r){
@@ -16292,7 +16350,8 @@ function dibujarGraficaAgua_(r){
 function imprimirReporteAgua_(){
   const area=$('chk-print-area'); if(!area)return;
   const copia=area.cloneNode(true);
-  const c=$('agua-chart'), cc=copia.querySelector('#agua-chart');
+  const chartId=AGUA_DATA&&AGUA_DATA.tipoReporte==='bombas'?'agua-bombas-chart':'agua-chart';
+  const c=$(chartId), cc=copia.querySelector('#'+chartId);
   if(c&&cc){const img=document.createElement('img');img.src=c.toDataURL('image/png');img.style.cssText='width:100%;max-width:560px';cc.parentNode.replaceChild(img,cc);}
   const w=window.open('','_blank');
   w.document.write(`<html><head><title>Reporte de agua ${escapeHtml(AGUA_DATA.mes)}</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#172033}table{border-collapse:collapse}th,td{border:1px solid #94A3B8}@page{size:landscape;margin:12mm}</style></head><body>${copia.innerHTML}<script>window.onload=function(){window.print()}<\/script></body></html>`);
@@ -16302,6 +16361,13 @@ function imprimirReporteAgua_(){
 function exportarReporteAgua_(){
   const r=AGUA_DATA; if(!r)return;
   const e=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if(r.tipoReporte==='bombas'){
+    const filas=[['KTMEX Facilities','Cuarto de Bombas — Reposición vs Purga'],['Turno',r.turno],['Periodo',r.periodo],['Mes',r.mes],[],['Periodo','Agua de Reposición (m³)','Válvula de Purga (m³)','Balance (m³)','Purga / Reposición (%)']]
+      .concat((r.filas||[]).map(x=>[aguaEtiqueta_(r,x.clave),x.conReposicion?x.reposicion:'',x.conPurga?x.purga:'',x.balance,x.porcentajePurga??'']))
+      .concat([[],['TOTAL',r.totalReposicion,r.totalPurga,r.balance,r.porcentajePurga??'']]);
+    const html='<html><head><meta charset="utf-8"></head><body><table>'+filas.map(f=>'<tr>'+f.map(c=>'<td>'+e(c)+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
+    const blob=new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Cuarto_Bombas_Reposicion_Purga_'+(r.turno||'Todos').replace(/\s+/g,'')+'_'+r.periodo+'_'+r.mes+'.xls';document.body.appendChild(a);a.click();a.remove();return;
+  }
   const filas=[['Turno',r.turno],['Periodo',r.periodo],['Mes',r.mes],[],['Periodo','Consumo de agua (m³)','Agua de reposición (m³)','Reposición / consumo (%)']]
     .concat((r.filas||[]).map(x=>[aguaEtiqueta_(r,x.clave),x.conConsumo?x.consumo:'',x.conReposicion?x.reposicion:'',x.porcentajeReposicion??'']))
     .concat([[],['TOTAL',r.totalConsumo,r.totalReposicion,r.porcentajeReposicion??'']]);
@@ -17267,6 +17333,23 @@ window.addEventListener('offline',updateOfflineStatus);
 // publicada en el servidor al abrir, al volver a primer plano (lo que pasa
 // al regresar a la aplicación en el iPad) y cada 30 minutos.
 // ══════════════════════════════════════════════════════════════
+// V9.20.2 — AVISO DE ACTUALIZACIÓN Y NOTAS DE VERSIÓN RESPONSIVE
+// Comprueba la versión publicada al abrir, al volver a primer plano y cada 30 min.
+const FAC_VERSION_KEY='facilities_seen_build';
+const FAC_RELEASE_NOTES={
+  '9.20.1':[
+    'Se agrega el registro CHK-122: Válvula de Purga en el checklist del Cuarto de Bombas.',
+    'La Válvula de Purga captura volumen de agua purgada en m³ por turno.',
+    'Se incorpora el reporte comparativo de Agua de Reposición y Agua de Purga.',
+    'El reporte permite consultar tendencias y exportar información a Excel y PDF.'
+  ],
+  '9.20.2':[
+    'Se incorpora un aviso de actualización compatible con computadora, iPad y celular.',
+    'El aviso permite actualizar ahora o posponer la actualización.',
+    'Se muestran las novedades de la versión después de actualizar.',
+    'La actualización advierte si hay una captura o ventana abierta para evitar pérdida de información.'
+  ]
+};
 let _versionRevisando=false;
 async function revisarVersionPublicada_(){
   if(_versionRevisando||!navigator.onLine)return;
@@ -17275,7 +17358,7 @@ async function revisarVersionPublicada_(){
     const r=await fetch('./index.html?vcheck='+Date.now(),{cache:'no-store'});
     if(!r.ok)return;
     const m=(await r.text()).match(/FRONTEND_BUILD\s*=\s*'([\d.]+)'/);
-    if(m&&m[1]!==FRONTEND_BUILD)mostrarAvisoVersionNueva_();
+    if(m&&m[1]!==FRONTEND_BUILD)mostrarAvisoVersionNueva_(m[1]);
   }catch(e){}
   finally{_versionRevisando=false;}
 }
@@ -17283,22 +17366,53 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setTimeout(revisarVersionPublicada_,6000);
 setInterval(revisarVersionPublicada_,30*60*1000);
 
-function mostrarAvisoVersionNueva_(){
+function mostrarAvisoVersionNueva_(version){
   if($('aviso-version-nueva'))return;
   const a=document.createElement('div');
   a.id='aviso-version-nueva';
-  a.style.cssText='position:fixed;left:50%;transform:translateX(-50%);'+
-    'bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9998;'+
-    'background:#0F2A4A;color:#fff;border-radius:12px;padding:11px 14px;'+
-    'display:flex;align-items:center;gap:12px;box-shadow:0 10px 28px rgba(15,42,74,.35);'+
-    'font-size:.8rem;max-width:calc(100vw - 24px)';
-  a.innerHTML='<span><i class="fas fa-rotate" style="margin-right:7px"></i>Hay una versión nueva del sistema.</span>'+
-    '<button class="btn-p" style="padding:6px 12px;font-size:.76rem;white-space:nowrap" '+
-    'onclick="actualizarVersionAhora_()">Actualizar</button>'+
-    '<button onclick="this.parentElement.remove()" aria-label="Cerrar" '+
-    'style="background:none;border:none;color:#94A3B8;cursor:pointer;font-size:1rem">&times;</button>';
+  a.setAttribute('role','status');
+  a.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));'+
+    'transform:translateX(-50%);z-index:2147483001;background:#0F2A4A;color:#fff;'+
+    'border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:13px 14px;'+
+    'display:flex;align-items:center;gap:10px;box-shadow:0 12px 34px rgba(15,42,74,.38);'+
+    'font:500 14px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;width:max-content;'+
+    'max-width:calc(100vw - 24px);box-sizing:border-box';
+  a.innerHTML='<span style="flex:1;min-width:0"><strong style="display:block">Actualización disponible</strong>'+ 
+    '<small style="color:#CBD5E1">Hay una nueva versión del sistema'+(version?' (v'+version+')':'')+'.</small></span>'+ 
+    '<button type="button" style="border:0;border-radius:8px;background:#fff;color:#0F2A4A;padding:9px 12px;font-weight:700;white-space:nowrap;cursor:pointer" '+
+    'onclick="actualizarVersionAhora_()">Actualizar</button>'+ 
+    '<button type="button" aria-label="Más tarde" onclick="this.parentElement.remove()" '+
+    'style="background:transparent;border:0;color:#CBD5E1;font-size:22px;line-height:1;cursor:pointer;padding:2px 4px">&times;</button>';
   document.body.appendChild(a);
 }
+
+function mostrarNovedadesVersion_(){
+  let vista='';try{vista=localStorage.getItem(FAC_VERSION_KEY)||'9.20.0';}catch(e){return;}
+  if(vista===FRONTEND_BUILD)return;
+  const notas=FAC_RELEASE_NOTES[FRONTEND_BUILD]||['Mejoras generales de funcionamiento, compatibilidad y estabilidad.'];
+  if(document.getElementById('fac-version-modal'))return;
+  const modal=document.createElement('div');modal.id='fac-version-modal';
+  modal.style.cssText='position:fixed;inset:0;z-index:2147483002;background:rgba(8,18,32,.68);'+
+    'display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+  modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="fac-version-title" '+
+    'style="width:min(100%,480px);max-height: min(82dvh,680px);overflow:auto;background:#fff;color:#172033;'+
+    'border-radius:18px;padding:22px;box-shadow:0 22px 70px rgba(0,0,0,.35);box-sizing:border-box">'+
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="font-size:25px">✨</span>'+ 
+    '<div><div style="font-size:12px;color:#64748B;font-weight:700;letter-spacing:.08em">FACILITIES KTMEX</div>'+ 
+    '<h2 id="fac-version-title" style="font-size:21px;line-height:1.2;margin:3px 0">Novedades de la versión '+FRONTEND_BUILD+'</h2></div></div>'+ 
+    '<ul style="padding-left:21px;margin:14px 0 22px;line-height:1.55">'+notas.map(n=>'<li style="margin:9px 0">'+String(n).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</li>').join('')+'</ul>'+ 
+    '<button type="button" onclick="cerrarNovedadesVersion_()" style="width:100%;border:0;border-radius:10px;background:#0F2A4A;color:white;padding:12px;font-weight:700;font-size:15px;cursor:pointer">Continuar</button>'+ 
+    '</section>';
+  document.body.appendChild(modal);
+}
+function cerrarNovedadesVersion_(){
+  try{localStorage.setItem(FAC_VERSION_KEY,FRONTEND_BUILD);}catch(e){}
+  const m=document.getElementById('fac-version-modal');if(m)m.remove();
+}
+
+// Mostrar novedades de esta versión una sola vez por dispositivo/navegador.
+window.addEventListener('load',()=>setTimeout(mostrarNovedadesVersion_,1200));
+window.addEventListener('resize',()=>{const a=document.getElementById('aviso-version-nueva');if(a)a.style.maxWidth='calc(100vw - 24px)';});
 
 // Antes de recargar se avisa si hay un formulario con datos, para que la
 // persona no pierda una captura a medias por un clic.
