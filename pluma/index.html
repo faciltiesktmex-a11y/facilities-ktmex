@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suite Pluma PDF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Herr+Von+Muellerhoff&family=Homemade+Apple&family=Mr+Dafoe&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/pluma.css">
+<link rel="stylesheet" href="css/suite.css">
+</head>
+<body data-view="home">
+<div id="view-home" class="view"></div>
+<div id="view-tool" class="view" hidden></div>
+<section id="view-edit" class="view" hidden>
+
+<div id="plumaApp">
+  <header id="top">
+    <button class="ibtn" id="btnHome" type="button" title="Inicio" aria-label="Volver al inicio"></button>
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21l-2-6 2-12 2 12z"/><path d="M12 15v-2"/><circle cx="12" cy="11.5" r=".9" fill="currentColor"/><path d="M8 21h8"/></svg><span>Pluma</span><small>PDF</small></div>
+    <button class="btn go" id="btnOpen" type="button" aria-label="Abrir PDF" title="Abrir PDF"><span data-ic="open"></span><span>Abrir PDF</span></button>
+    <span class="fname" id="fname"></span>
+    <div class="spacer"></div>
+    <button class="ibtn" id="btnUndo" type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"></button>
+    <button class="ibtn" id="btnRedo" type="button" title="Rehacer (Ctrl+Y)" aria-label="Rehacer"></button>
+    <button class="ibtn only-mobile" id="btnPanel" type="button" title="Firmas y páginas" aria-label="Firmas y páginas"></button>
+    <button class="btn primary" id="btnExport" type="button" aria-label="Exportar PDF" title="Exportar PDF"><span data-ic="download"></span><span id="exportLbl">Exportar PDF</span></button>
+  </header>
+
+  <div id="propbar" role="toolbar" aria-label="Propiedades"></div>
+  <nav id="tools" aria-label="Herramientas"></nav>
+
+  <main id="work">
+    <div id="scroller"><div id="pagesWrap"></div></div>
+    <div id="loading">Cargando el visor…</div>
+    <div id="hint" hidden></div>
+    <div id="empty"><div class="emptycard"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M12 17v-5M9.5 14.5L12 12l2.5 2.5"/></svg><h2>Abre un PDF para empezar</h2><p>Pulsa el botón verde <b>Abrir PDF</b> o arrastra tu documento a esta ventana. Después podrás firmar, escribir, dibujar y añadir formas.</p></div></div>
+    <div id="dock">
+      <button class="ibtn" id="zOut" type="button" title="Alejar" aria-label="Alejar"></button>
+      <span class="zv" id="zVal">100%</span>
+      <button class="ibtn" id="zIn" type="button" title="Acercar" aria-label="Acercar"></button>
+      <button class="btn sm" id="zFit" type="button">Ajustar</button>
+      <span class="sep"></span>
+      <button class="ibtn" id="pgPrev" type="button" title="Página anterior" aria-label="Página anterior"></button>
+      <input class="pgin" id="pgNum" type="number" min="1" value="1" aria-label="Número de página">
+      <span class="pgof" id="pgOf">/ 1</span>
+      <button class="ibtn" id="pgNext" type="button" title="Página siguiente" aria-label="Página siguiente"></button>
+    </div>
+  </main>
+
+  <aside id="panel" aria-label="Firmas y páginas">
+    <section>
+      <h3>Mis firmas</h3>
+      <p class="small">Haz clic en una firma y luego en el punto de la página donde quieras ponerla. También puedes arrastrarla.</p>
+      <div class="sigs" id="sigList"></div>
+      <button class="btn primary" id="btnNewSig" type="button" style="margin-top:10px;width:100%;justify-content:center"><span data-ic="sign"></span><span>Nueva firma</span></button>
+    </section>
+    <section>
+      <h3>Páginas</h3>
+      <div class="acts">
+        <button class="btn sm" id="btnAddPage" type="button"><span data-ic="plus"></span><span>Añadir página en blanco</span></button>
+        <button class="btn sm danger" id="btnDelPage" type="button"><span data-ic="trash"></span><span>Eliminar esta página</span></button>
+      </div>
+    </section>
+    <section>
+      <h3>Atajos</h3>
+      <dl class="keys">
+        <dt>Supr</dt><dd>Eliminar objeto</dd>
+        <dt>Ctrl + D</dt><dd>Duplicar</dd>
+        <dt>Ctrl + C / V</dt><dd>Copiar y pegar</dd>
+        <dt>Flechas</dt><dd>Mover (Mayús = 10)</dd>
+        <dt>Doble clic</dt><dd>Editar texto</dd>
+        <dt>Esc</dt><dd>Cancelar herramienta</dd>
+      </dl>
+    </section>
+  </aside>
+</div>
+
+<input type="file" id="pdfIn" accept="application/pdf,.pdf" hidden>
+<input type="file" id="imgIn" accept="image/*" hidden>
+<div id="dropveil" hidden>Suelta tu PDF aquí</div>
+
+<div class="modal" id="sigModal" hidden role="dialog" aria-modal="true" aria-labelledby="sigTitle">
+  <div class="dlg">
+    <button type="button" class="dclose" aria-label="Cerrar">×</button>
+    <h2 id="sigTitle">Crear firma</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" class="on" data-tab="draw">Dibujar</button>
+      <button type="button" data-tab="type">Escribir</button>
+      <button type="button" data-tab="up">Subir imagen</button>
+    </div>
+    <div data-pane="draw">
+      <div class="padwrap"><canvas id="pad" width="1280" height="480"></canvas><span class="padx">×</span><span class="padhint">Firma aquí con el ratón, el dedo o un lápiz</span></div>
+      <div class="row" style="margin-top:10px">
+        <span style="font-weight:600">Pluma</span>
+        <div class="pens" role="radiogroup" aria-label="Tipo de pluma">
+          <button type="button" class="ink pen on" data-pen="fountain" role="radio" aria-checked="true">Pluma fuente</button>
+          <button type="button" class="ink pen" data-pen="ballpoint" role="radio" aria-checked="false">Bolígrafo</button>
+        </div>
+        <label>Grosor <input type="range" id="inkThick" min="0.6" max="2" step="0.1" value="1"></label>
+        <button class="btn sm" id="padClear" type="button">Borrar y repetir</button>
+      </div>
+    </div>
+    <div data-pane="type" hidden>
+      <input class="txtin" id="typeName" type="text" placeholder="Escribe tu nombre" maxlength="40" autocomplete="off">
+      <div id="fontList" style="margin:10px 0"></div>
+      <div class="prevbox"><canvas id="typePrev" width="10" height="10"></canvas></div>
+    </div>
+    <div data-pane="up" hidden>
+      <p style="margin-bottom:8px">Sube una foto de tu firma hecha en papel blanco. El fondo se quita solo.</p>
+      <input type="file" id="sigFile" accept="image/*">
+      <div class="prevbox" style="margin-top:10px"><canvas id="upPrev" width="10" height="10"></canvas></div>
+    </div>
+    <div class="row">
+      <span style="font-weight:600">Tinta</span>
+      <div class="inks" role="radiogroup" aria-label="Color de tinta">
+        <button type="button" class="ink on" data-ink="black" role="radio" aria-checked="true"><i style="background:#0c0e14"></i>Negra</button>
+        <button type="button" class="ink" data-ink="blue" role="radio" aria-checked="false"><i style="background:#1a2fa6"></i>Azul</button>
+      </div>
+      <label style="margin-left:auto;display:flex;gap:6px;align-items:center"><input type="checkbox" id="sigSave" checked> Guardar para otros documentos</label>
+    </div>
+    <div class="actions">
+      <button class="btn" id="sigCancel" type="button">Cancelar</button>
+      <button class="btn primary" id="sigOk" type="button">Usar firma</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="confirmModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="dlg" style="width:min(440px,100%)">
+    <button type="button" class="dclose" aria-label="Cerrar">×</button>
+    <h2 id="cfTitle">¿Seguro?</h2>
+    <p id="cfMsg"></p>
+    <div class="actions"><button class="btn" id="cfNo" type="button">Cancelar</button><button class="btn primary" id="cfYes" type="button">Continuar</button></div>
+  </div>
+</div>
+<div id="pop" hidden></div>
+<div id="toast" hidden role="status"></div>
+
+
+</section>
+<div id="stoast" hidden role="status"></div>
+<script src="js/lib/pdf.min.js"></script>
+<script src="js/lib/pdf-lib.min.js"></script>
+<script src="js/lib/pdf-encrypt-lite.umd.js"></script>
+<script src="js/lib/jszip.min.js"></script>
+<script src="js/lib/xlsx.full.min.js"></script>
+<script src="js/lib/pptxgen.bundle.js"></script>
+<script src="js/lib/mammoth.browser.min.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pluma.js"></script>
+<script src="js/tools-a.js"></script>
+<script src="js/tools-b.js"></script>
+<script src="js/tools-c.js"></script>
+<script>
+// KTMEX Facilities: «OCR PDF» necesita Claude y no funciona dentro del sistema; se oculta.
+Suite.tools = Suite.tools.filter(function (t) { return t.id !== 'ocr'; }); delete Suite.byId.ocr;
+Suite.start();
+</script>
+</body>
+</html>

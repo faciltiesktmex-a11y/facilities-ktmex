@@ -1458,13 +1458,6 @@
                 <div class="gantt-click-hint" data-i18n="clickEditRow">✏️ Click to edit this row</div>
                 <div class="gantt-click-hint" style="background:#ecfdf5; border-color:#a7f3d0; color:#065f46;" onclick="event.stopPropagation(); openTicketsSyncModal();">🔗 <span data-i18n="autoSyncFromSolicitudes">Auto-sync from Solicitudes</span> <span id="tickets-sync-badge"></span></div>
             </div>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 10px;" onclick="event.stopPropagation()">
-                <label for="chart6-period" style="font-size:12px;font-weight:700;color:#475569;">Period:</label>
-                <select id="chart6-period" onchange="changeTicketsPeriod(this.value)" style="max-width:210px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-size:12px;">
-                    <option value="total">All historical</option>
-                </select>
-                <span id="chart6-reconciliation" style="font-size:11px;color:#64748b;"></span>
-            </div>
             <div id="chart6-trend" class="trend-row"></div>
             <div class="chart-container-fixed"><canvas id="ticketsPieChartCanvas"></canvas></div>
         </div>
@@ -1840,10 +1833,6 @@
                     currentProjects = sanitizeData(JSON.parse(JSON.stringify(initialProjects)));
                 }
 
-                // Los conteos del sistema se aplican antes de dibujar la Gráfica 6.
-                renderTicketsPeriodOptions();
-                applySystemTicketsData();
-
                 if (savedDates) {
                     const dates = JSON.parse(savedDates);
                     document.getElementById('date-last-week').value = dates.lastWeek;
@@ -1853,6 +1842,7 @@
                     document.getElementById('date-current-week').value = getTodayDDMMYY();
                 }
                 applyWeeks();
+                htAplicarTickets_();   // KTMEX V9.20.3: Gráfica 6 con el conteo del sistema, antes de dibujar
                 renderTable();
                 applyViewMode();
 
@@ -1868,7 +1858,8 @@
                 const gsheetAutosync = localStorage.getItem(GSHEET_AUTOSYNC_KEY) === 'true';
                 if (gsheetUrl && gsheetAutosync) syncFromGoogleSheet(gsheetUrl, true);
 
-                // Gráfica 6: datos oficiales suministrados por el backend; no usar CSV.
+                // Same idea for the Facilities Job Requests row, from the Solicitudes sheet.
+                tkSyncAutoRunOnLoad();
             } catch (e) {
                 console.error("Failsafe triggers auto recovery:", e);
                 resetData();
@@ -1880,6 +1871,17 @@
         window.addEventListener('resize', () => {
             if (!localStorage.getItem('facilities_view_mode')) applyViewMode();
         });
+
+        // KTMEX V9.20.3 — El sistema manda en window.__HT.tickets el conteo histórico de Solicitudes
+        // ({conteo:{tk_*}, porMes, total, sinCategoria…}; en versiones anteriores llegaba solo el conteo).
+        function htAplicarTickets_() {
+            try {
+                const T = window.__HT && window.__HT.tickets; if (!T) return;
+                const c = T.conteo || T, p = currentProjects.find(x => x.is_tickets); if (!p || typeof c !== 'object') return;
+                Object.keys(c).forEach(k => { if (/^tk_/.test(k) && k !== 'tk_unclassified') p[k] = String(parseInt(c[k], 10) || 0); });
+                recomputeTicketsAggregate(p);
+            } catch (e) { console.warn('Conteo de solicitudes no aplicado:', e); }
+        }
 
         function sanitizeData(data) {
             return data.map((p) => {
@@ -2493,51 +2495,6 @@
         const TICKET_STATUS_FIELDS = ['tk_suspended','tk_assigned','tk_execution','tk_closed','tk_survey','tk_rejected','tk_review','tk_eng_closure','tk_manager','tk_completed'];
         const TICKET_OPEN_FIELDS = ['tk_suspended','tk_assigned','tk_execution','tk_survey','tk_review','tk_eng_closure','tk_manager'];
         const TICKET_CLOSED_FIELDS = ['tk_closed','tk_rejected','tk_completed'];
-
-        let ticketsPeriod = 'total';
-        function ticketsPayload() {
-            return (window.__HT && window.__HT.tickets && typeof window.__HT.tickets === 'object')
-                ? window.__HT.tickets : null;
-        }
-        function ticketsCountsForPeriod() {
-            const payload = ticketsPayload();
-            if (!payload) return null;
-            if (ticketsPeriod === 'total') return payload.conteo || null;
-            return (payload.porMes && payload.porMes[ticketsPeriod]) || null;
-        }
-        function renderTicketsPeriodOptions() {
-            const sel = document.getElementById('chart6-period');
-            const payload = ticketsPayload();
-            if (!sel || !payload) return;
-            const months = Array.isArray(payload.meses) ? payload.meses.slice().sort().reverse() : [];
-            const current = ticketsPeriod;
-            sel.innerHTML = '<option value="total">All historical</option>' +
-                months.map(m => `<option value="${escapeAttr(m)}">${escapeAttr(m)}</option>`).join('');
-            if (current !== 'total' && months.includes(current)) sel.value = current;
-            else { ticketsPeriod = 'total'; sel.value = 'total'; }
-        }
-        function applySystemTicketsData() {
-            const payload = ticketsPayload();
-            const counts = ticketsCountsForPeriod();
-            if (!payload || !counts) return false;
-            const liveTk = currentProjects.find(p => p.is_tickets);
-            if (!liveTk) return false;
-            TICKET_STATUS_FIELDS.forEach(field => { liveTk[field] = Math.max(0, parseInt(counts[field], 10) || 0); });
-            liveTk.tk_unclassified = Math.max(0, parseInt(counts.tk_unclassified, 10) || 0);
-            recomputeTicketsAggregate(liveTk);
-            const totalShown = ticketsPeriod === 'total' ? payload.total : Object.values(counts).reduce((a,b)=>a+(parseInt(b,10)||0),0);
-            const unclassified = parseInt(counts.tk_unclassified,10)||0;
-            const info = document.getElementById('chart6-reconciliation');
-            if (info) info.textContent = `Total: ${totalShown} · Unclassified: ${unclassified}`;
-            return true;
-        }
-        function changeTicketsPeriod(value) {
-            ticketsPeriod = value || 'total';
-            if (applySystemTicketsData()) {
-                renderSpecialRows();
-                buildAllCharts(false);
-            }
-        }
 
         // Recomputes the Open/Closed totals that feed chart 6 from the 10 detailed status counts.
         function recomputeTicketsAggregate(p) {
@@ -3970,15 +3927,13 @@
                     }
                 }
                 const TICKET_CHART_LABELS_I18N = {
-                    en: ['Suspended', 'Assigned to Tech.', 'In Execution', 'Closed', 'Pending Satisf. Survey', 'Rejected', 'Requires Review', 'Pending Eng. Closure', 'Pending Manager', 'Work Completed', 'Unclassified'],
-                    es: ['Suspendida', 'Asignada a técnico', 'En ejecución', 'Cerrada', 'Pend. encuesta de satisf.', 'Rechazada', 'Requiere revisión', 'Pend. cierre de Ing.', 'Pend. gerente', 'Trabajo terminado', 'Sin clasificar'],
-                    ja: ['保留', '技術者に割当', '実施中', 'クローズ', '満足度調査待ち', '却下', '要確認', '技術部クローズ待ち', 'マネージャー承認待ち', '作業完了', '未分類']
+                    en: ['Suspended', 'Assigned to Tech.', 'In Execution', 'Closed', 'Pending Satisf. Survey', 'Rejected by Eng.', 'Requires Review', 'Pending Eng. Closure', 'Pending Manager', 'Work Completed'],
+                    es: ['Suspendida', 'Asignada a técnico', 'En ejecución', 'Cerrada', 'Pend. encuesta de satisf.', 'Rechazada por Ing.', 'Requiere revisión', 'Pend. cierre de Ing.', 'Pend. gerente', 'Trabajo terminado'],
+                    ja: ['保留', '技術者に割当', '実施中', 'クローズ', '満足度調査待ち', '技術部が却下', '要確認', '技術部クローズ待ち', 'マネージャー承認待ち', '作業完了']
                 };
-                const TICKET_CHART_LABELS = ['Suspended', 'Assigned to Tech.', 'In Execution', 'Closed', 'Pending Satisf. Survey', 'Rejected', 'Requires Review', 'Pending Eng. Closure', 'Pending Manager', 'Work Completed', 'Unclassified'];
+                const TICKET_CHART_LABELS = ['Suspended', 'Assigned to Tech.', 'In Execution', 'Closed', 'Pending Satisf. Survey', 'Rejected by Eng.', 'Requires Review', 'Pending Eng. Closure', 'Pending Manager', 'Work Completed'];
                 const tkChartValues = TICKET_STATUS_FIELDS.map(f => (liveTk ? (parseInt(String(liveTk[f] ?? 0), 10) || 0) : 0));
-                tkChartValues.push(liveTk ? (parseInt(String(liveTk.tk_unclassified ?? 0), 10) || 0) : 0);
                 const tkChartColors = TICKET_STATUS_FIELDS.map(f => TICKET_CLOSED_FIELDS.includes(f) ? '#3b82f6' : '#f97316');
-                tkChartColors.push('#94a3b8');
                 const chart6Type = getChartTypePref('chart6', 'bar');
                 updateChartTypeButtonLabel('chart6', chart6Type);
                 chTickets = new StyledChart('chart6', document.getElementById('ticketsPieChartCanvas').getContext('2d'), {

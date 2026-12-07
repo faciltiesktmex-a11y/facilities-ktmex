@@ -2040,7 +2040,7 @@ const LPA_AREAS = {
       <div style="font-size:.84rem"><i class="fas fa-file-signature" style="margin-right:7px;color:#D9F15C"></i><b>Pluma PDF</b> <span id="pluma-sub" style="color:#BFDBFE">· el PDF se queda en tu equipo</span></div>
       <button class="btn-g" onclick="cerrarPlumaPdf()"><i class="fas fa-xmark" style="margin-right:5px"></i>Cerrar</button>
     </div>
-    <iframe id="pluma-frame" title="Pluma PDF" style="flex:1;width:100%;border:0;background:#e8eaf0"></iframe>
+    <iframe id="pluma-frame" title="Pluma PDF" allow="web-share; clipboard-write; camera" style="flex:1;width:100%;border:0;background:#e8eaf0"></iframe>
   </div>
 </div>
 <!-- V9.19.21: gráficas personalizables -->
@@ -3698,7 +3698,7 @@ let NOTIF_DATA=[]; let NOTIF_TIMER=null; let NOTIF_LAST_UNREAD=0; let NOTIF_CURR
 
 // V8.8.3 — Identificador de la versión de esta interfaz. Sirve para
 // distinguir un problema real de una copia vieja en caché del navegador.
-const FRONTEND_BUILD = '9.20.2';
+const FRONTEND_BUILD = '9.20.3';
 
 let _I18N_APPLYING = false;   // V8.6.5: evita que la traducción se retroalimente
 let LANG = localStorage.getItem('ktmex_lang');
@@ -6993,13 +6993,15 @@ function plumaSoloManager_(){
 function abrirPlumaPdf(){
   if(!SESSION||!['tecnico','ingeniero','manager'].includes(SESSION.user.rol)){toast('Acceso no autorizado.','err');return;}
   $('modal-pluma').style.display='flex';
-  const f=$('pluma-frame'); if(!f.getAttribute('src'))f.src='pluma-pdf.html?v='+FRONTEND_BUILD;
+  // V9.20.3: Suite Pluma PDF (carpeta pluma/). Abre en el idioma del usuario: español, inglés (managers) o japonés.
+  try{localStorage.setItem('suite-lang',(LANG==='en'&&typeof LANG_JA!=='undefined'&&LANG_JA&&esJapones_())?'ja':(LANG==='en'?'en':'es'));}catch(e){}
+  const f=$('pluma-frame'); if(!f.getAttribute('src'))f.src='pluma/index.html?v='+FRONTEND_BUILD;
 }
 function cerrarPlumaPdf(){
   let pendiente=false;
-  try{const w=$('pluma-frame').contentWindow;pendiente=!!(w&&w.eval('typeof dirty!=="undefined"&&dirty'));}catch(e){}
+  try{const w=$('pluma-frame').contentWindow;pendiente=!!(w&&(w.plumaDirty||w.eval('typeof dirty!=="undefined"&&dirty')));}catch(e){}
   if(pendiente&&!confirm(LANG==='en'?'Close Pluma PDF? Anything not saved will be lost.':'¿Cerrar Pluma PDF? Lo que no hayas guardado se pierde.'))return;
-  try{$('pluma-frame').contentWindow.eval('dirty=false');}catch(e){}   // evita un segundo aviso del navegador
+  try{const w=$('pluma-frame').contentWindow;if('plumaDirty' in w)w.plumaDirty=false;else w.eval('dirty=false');}catch(e){}   // evita un segundo aviso del navegador
   $('modal-pluma').style.display='none'; $('pluma-frame').src='about:blank'; $('pluma-frame').removeAttribute('src');
 }
 
@@ -9783,7 +9785,7 @@ async function lpaquGuardar(username){
 }
 async function lpaquQuitar(username){
   const u=LPAQU.usuarios.find(x=>x.username===username)||{};
-  const motivo=prompt('Eliminar a '+(u.nombre||username)+' de LPA Quality.\n\nSe quita su acceso LPA y se eliminan sus '+(u.pendientes||0)+' auditoría(s) pendientes. Su historial (auditorías realizadas y hallazgos) se conserva y se puede reactivar.\n\nEscribe el motivo:','');
+  const motivo=prompt('Eliminar a '+(u.nombre||username)+' de LPA Quality.\n\nSe quita su acceso LPA y se cancelan sus '+(u.pendientes||0)+' auditoría(s) pendientes (quedan con el motivo). Su historial (auditorías realizadas y hallazgos) se conserva y se puede reactivar.\n\nEscribe el motivo:','');
   if(motivo===null)return; if(!motivo.trim()){toast('Escribe el motivo.','err');return;}
   try{const r=await api({action:'lpaqUsuarios',token:SESSION.token,modo:'quitar',username,motivo:motivo.trim()});
     if(!r.success){toast(r.error||'No se pudo','err');return;} toast(r.message,'ok'); await lpaquCargar(); window.LPAQ_REFRESH=true;
@@ -17342,6 +17344,13 @@ const FAC_RELEASE_NOTES={
     'La Válvula de Purga captura volumen de agua purgada en m³ por turno.',
     'Se incorpora el reporte comparativo de Agua de Reposición y Agua de Purga.',
     'El reporte permite consultar tendencias y exportar información a Excel y PDF.'
+  ],
+  '9.20.3':[
+    'Pluma PDF ahora es la Suite Pluma PDF: unir, dividir, comprimir, convertir (Word, Excel, PowerPoint, JPG), firmar, editar, proteger y más, en Herramientas.',
+    'La suite abre en español, inglés o japonés según el usuario.',
+    'En iPhone y iPad los archivos se guardan con «Guardar en Archivos», sin que se cierre la ventana.',
+    'Facilities Board: la Gráfica 6 vuelve a mostrar las solicitudes del sistema (conteo histórico).',
+    'LPA: al quitar el acceso de un usuario, sus auditorías pendientes se cancelan con motivo (antes se borraban).'
   ],
   '9.20.2':[
     'Se incorpora un aviso de actualización compatible con computadora, iPad y celular.',

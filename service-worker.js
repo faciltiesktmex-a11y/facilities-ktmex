@@ -18,7 +18,7 @@
 // V8.8.3: al subir la versión de caché, todos los dispositivos descargan
 // de nuevo la interfaz en su siguiente apertura. Es la forma de descartar
 // que un equipo esté viendo una copia vieja.
-const CACHE = 'ktmex-facilities-v82-9.19.30-20261127';
+const CACHE = 'ktmex-facilities-v84-9.20.3-20261207';
 // V8.7.4: weekend-work.html se sirve aparte de index.html. No entra en el
 // APP_SHELL a propósito: pesa 800 KB y solo lo necesita quien abre ese
 // formulario. La estrategia stale-while-revalidate de más abajo lo cachea
@@ -62,6 +62,13 @@ self.addEventListener('fetch', event => {
   // si se sirviera la copia en caché, la comparación diría siempre "igual".
   if (url.searchParams.has('vcheck')) {
     event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
+
+  // V9.20.3: las ventanas internas (iframe), como la Suite Pluma PDF, van a la red sin
+  // guardarse como index.html; si no, la copia sin conexión del sistema quedaría con otra página.
+  if (req.mode === 'navigate' && req.destination === 'iframe') {
+    event.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }
 
