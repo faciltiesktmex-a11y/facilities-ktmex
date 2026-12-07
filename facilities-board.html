@@ -377,7 +377,7 @@
         .gantt-tooltip .gt-row { color: #cbd5e1; margin-bottom: 2px; }
         .gantt-tooltip .gt-comment { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.14); color: #e2e8f0; font-style: italic; }
         .gantt-tooltip .gt-avatars { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-        .gantt-tooltip .gt-list { max-height: 190px; overflow-y: auto; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.14); }
+        .gantt-tooltip .gt-list { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.14); } /* no max-height / no inner scroll: the whole text is always shown */
         .gantt-tooltip .gt-list-item { margin-bottom: 6px; }
         .gantt-tooltip .gt-list-item .gt-list-name { font-weight: 700; color: #ffffff; display: block; }
         .gantt-tooltip .gt-list-item .gt-list-comment { color: #cbd5e1; font-style: italic; display: block; }
@@ -620,6 +620,26 @@
         .gantt-count-badge { background: linear-gradient(135deg, var(--brand-2), var(--brand)); }
         .gantt-tooltip { border-radius: 16px; backdrop-filter: blur(10px); box-shadow: 0 24px 48px -12px rgba(2,6,23,.55); }
 
+        /* ---- v5: hover info windows always show ALL their text (no scrollbar). They live on <body>
+           with position:fixed (so no card can clip them) and auto-fit: if the text is taller than the
+           screen they spread into 2-3 columns and, only if still needed, use a slightly smaller font. ---- */
+        .gantt-tooltip { position: fixed; z-index: 1150; max-width: 380px; overflow: visible; background: rgba(15, 23, 42, 0.75); } /* 25 % transparent */
+        .gantt-tooltip.wide { max-width: 420px; }
+        .gantt-tooltip .gt-comment, .gantt-tooltip .gt-list-comment, .gantt-tooltip .gt-row { overflow-wrap: anywhere; white-space: normal; }
+        .gantt-tooltip .gt-list-item, .gantt-tooltip .ct-line { break-inside: avoid; -webkit-column-break-inside: avoid; }
+        .gantt-tooltip.cols-2 { max-width: min(720px, calc(100vw - 16px)); }
+        .gantt-tooltip.cols-3 { max-width: min(1040px, calc(100vw - 16px)); }
+        .gantt-tooltip.cols-2 .gt-list, .gantt-tooltip.cols-2 .gt-comment, .gantt-tooltip.cols-2 .ct-body { column-count: 2; column-gap: 22px; }
+        .gantt-tooltip.cols-3 .gt-list, .gantt-tooltip.cols-3 .gt-comment, .gantt-tooltip.cols-3 .ct-body { column-count: 3; column-gap: 22px; }
+        .gantt-tooltip.dense { font-size: 11px; line-height: 1.35; padding: 8px 11px; }
+        .gantt-tooltip.denser { font-size: 10px; line-height: 1.3; padding: 7px 10px; }
+        .gantt-tooltip.dense .gt-title, .gantt-tooltip.denser .gt-title { font-size: 12px; }
+        .gantt-tooltip .gt-new { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: linear-gradient(90deg, #10b981, #0d9488); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; vertical-align: 2px; }
+        .gantt-tooltip .ct-line { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 3px; color: #e2e8f0; }
+        .gantt-tooltip .ct-sw { flex: none; width: 10px; height: 10px; border-radius: 3px; margin-top: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
+        .gantt-tooltip .ct-sub { color: #cbd5e1; margin: 0 0 3px 17px; }
+        html[data-device="phone"] .gantt-tooltip { max-width: calc(100vw - 16px) !important; }
+
         /* ---- Modal ---- */
         .modal-overlay { background: rgba(8,13,32,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
         .modal-card { border-radius: 24px; box-shadow: 0 40px 80px -20px rgba(2,6,23,.55); border: 1px solid rgba(255,255,255,.6); }
@@ -689,6 +709,10 @@
         .st-sec:last-child { border-bottom: none; }
         .st-sec h5 { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #64748b; margin-bottom: 10px; }
         .st-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .st-tgroup { font-size: 10.5px; font-weight: 800; color: #94a3b8; letter-spacing: .04em; text-transform: uppercase; margin: 10px 0 6px; }
+        .st-tgroup:first-child { margin-top: 0; }
+        .st-tdesc { margin-top: 10px; font-size: 11.5px; color: #475569; background: #f6f8fc; border: 1px solid #e6ebf3; border-radius: 10px; padding: 8px 10px; line-height: 1.4; }
+        .chart-type-select { max-width: 190px; }
         .st-type { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px 7px; border: 1px solid #e6ebf3; background: #fff; border-radius: 12px; cursor: pointer; color: #64748b; font: inherit; font-size: 10.5px; font-weight: 700; line-height: 1.15; text-align: center; transition: all .14s; }
         .st-type:hover { border-color: #c7d2fe; color: #4338ca; background: #f8f9ff; }
         .st-type.on { border-color: var(--brand-2); background: #eef2ff; color: #4338ca; box-shadow: 0 6px 14px -8px rgba(79,70,229,.7); }
@@ -772,7 +796,8 @@
 
         .pres-ui { display: none; }
         body.presenting { background: #070d1f; background-image: radial-gradient(900px 520px at 15% -10%, rgba(79,70,229,.35), transparent 60%), radial-gradient(800px 480px at 100% 100%, rgba(6,182,212,.25), transparent 60%); background-attachment: fixed; padding: 0 !important; margin: 0 !important; max-width: none !important; overflow: hidden; }
-        body.presenting > *:not(.dashboard-row-bottom):not(.cs-container):not(.chart-card):not(.pres-ui):not(.pres-current):not(.modal-overlay):not(.cal-pop):not(script):not(style) { display: none !important; }
+        body.presenting > *:not(.board-canvas):not(.gantt-tooltip):not(.dashboard-row-bottom):not(.cs-container):not(.chart-card):not(.pres-ui):not(.pres-current):not(.modal-overlay):not(.cal-pop):not(script):not(style) { display: none !important; }
+        body.presenting .board-canvas { display: block; height: auto !important; }
         body.presenting .dashboard-row-bottom { display: block; margin: 0; }
         body.presenting .chart-card:not(.pres-current) { display: none !important; }
         body.presenting .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -932,6 +957,66 @@
         @media print { .cs-overlay, .btn-newsec { display: none !important; } }
         /* =================== END CUSTOM SECTIONS CSS =================== */
         /* =================== END XTREME MAKEOVER v4 =================== */
+
+        /* =================== v5 LAYOUT EDITOR (Power BI-style move / resize / align) ===================
+           Flow layout (the original grid) until someone customises it. Then the canvas switches to "free":
+           each section is absolutely placed from its saved x / width (in % of the canvas, so it scales with
+           the window) and y / height (px). Charts fill whatever size their window has. */
+        .board-canvas { position: relative; }
+        .board-canvas.free .dashboard-row-bottom, .board-canvas.free .cs-container { display: contents; }
+        .board-canvas.free .chart-card { position: absolute; left: var(--le-x, 0); top: var(--le-y, 0); width: var(--le-w, 100%); height: var(--le-h, 400px); margin: 0 !important; display: flex; flex-direction: column; min-width: 0; }
+        .board-canvas.free .chart-container-fixed, .board-canvas.free .chart-container-tall { flex: 1 1 0px !important; height: auto !important; min-height: 90px; }
+        .board-canvas.free .gantt-scroll-container { flex: 1 1 0px !important; min-height: 140px; overflow: auto !important; display: flex; flex-direction: column; }
+        .board-canvas.free #gantt-chart-wrapper { flex: 1 1 0px; height: auto !important; min-height: var(--gantt-min, 320px); }
+        .board-canvas.free .cs-notes, .board-canvas.free .cs-kpis { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+
+        .btn-layout.on { background: linear-gradient(135deg, var(--brand-2), var(--brand)); color: #fff; border-color: transparent; }
+        body.le-editing .board-canvas { background-color: rgba(238, 242, 255, .5); border-radius: 18px; outline: 2px dashed #c7d2fe; outline-offset: 6px; }
+        body.le-editing .board-canvas.le-grid { background-image: radial-gradient(rgba(99, 102, 241, .32) 1px, transparent 1.3px); background-size: 10px 10px; }
+        body.le-editing .board-canvas .chart-card { transform: none !important; opacity: 1 !important; transition: box-shadow .15s !important; }
+        body.le-editing .board-canvas .chart-card:hover { transform: none !important; }
+        body.le-editing .board-canvas .chart-tools, body.le-editing .board-canvas .view-switch { position: relative; z-index: 40; }
+        .le-frame { position: absolute; inset: 0; z-index: 30; border-radius: inherit; border: 2px solid transparent; cursor: move; touch-action: none; }
+        .chart-card:hover > .le-frame { border-color: #a5b4fc; background: rgba(99, 102, 241, .035); }
+        .chart-card.le-sel > .le-frame { border-color: #4f46e5; box-shadow: inset 0 0 0 3px rgba(79, 70, 229, .14); }
+        .chart-card.le-dragging { box-shadow: 0 30px 60px -20px rgba(30, 27, 75, .45) !important; }
+        .le-tag { position: absolute; top: -13px; left: 50%; z-index: 3; transform: translateX(-50%); background: #4f46e5; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 11px; border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity .12s; white-space: nowrap; max-width: 80%; overflow: hidden; text-overflow: ellipsis; }
+        .chart-card:hover > .le-frame .le-tag, .chart-card.le-sel > .le-frame .le-tag { opacity: 1; }
+        .le-h { position: absolute; z-index: 2; }
+        .le-h::after { content: ''; position: absolute; background: #fff; border: 2px solid #4f46e5; border-radius: 3px; opacity: 0; transition: opacity .12s; box-sizing: border-box; }
+        .chart-card:hover > .le-frame .le-h::after, .chart-card.le-sel > .le-frame .le-h::after { opacity: 1; }
+        /* handles sit ON the border (half outside) like Power BI; cards stop clipping while editing so
+           the rounded corners don't swallow the corner handles */
+        body.le-editing .board-canvas .chart-card { overflow: visible; }
+        body.le-editing .board-canvas .chart-card::before { border-radius: 20px 20px 0 0; }
+        .le-nw, .le-ne, .le-se, .le-sw { width: 18px; height: 18px; }
+        .le-nw::after, .le-ne::after, .le-se::after, .le-sw::after { width: 12px; height: 12px; left: 3px; top: 3px; }
+        .le-nw { left: -9px; top: -9px; cursor: nwse-resize; }
+        .le-ne { right: -9px; top: -9px; cursor: nesw-resize; }
+        .le-se { right: -9px; bottom: -9px; cursor: nwse-resize; }
+        .le-sw { left: -9px; bottom: -9px; cursor: nesw-resize; }
+        .le-n, .le-s { left: 12px; right: 12px; height: 14px; cursor: ns-resize; }
+        .le-e, .le-w { top: 12px; bottom: 12px; width: 14px; cursor: ew-resize; }
+        .le-n { top: -7px; } .le-s { bottom: -7px; } .le-e { right: -7px; } .le-w { left: -7px; }
+        .le-n::after, .le-s::after { left: calc(50% - 12px); width: 24px; height: 8px; top: 3px; }
+        .le-e::after, .le-w::after { top: calc(50% - 12px); height: 24px; width: 8px; left: 3px; }
+        .le-guide { position: absolute; pointer-events: none; z-index: 9000; }
+        .le-guide.v { top: 0; bottom: 0; width: 0; border-left: 1.5px dashed #ec4899; }
+        .le-guide.h { left: 0; right: 0; height: 0; border-top: 1.5px dashed #ec4899; }
+        .le-readout { position: fixed; z-index: 2000; pointer-events: none; background: #ec4899; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; display: none; font-variant-numeric: tabular-nums; box-shadow: 0 6px 14px -6px rgba(236, 72, 153, .8); }
+        .le-bar { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 160%); z-index: 1300; display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); background: rgba(15, 23, 42, .95); color: #e2e8f0; padding: 9px 12px 9px 16px; border-radius: 16px; box-shadow: 0 24px 48px -16px rgba(2, 6, 23, .6); font-size: 12px; transition: transform .25s cubic-bezier(.2,.8,.2,1); backdrop-filter: blur(10px); }
+        .le-bar.open { transform: translate(-50%, 0); }
+        .le-bar .le-title { font-weight: 800; color: #fff; white-space: nowrap; }
+        .le-bar .le-hint { color: #94a3b8; }
+        .le-bar .le-sep { width: 1px; height: 20px; background: rgba(255, 255, 255, .16); }
+        .le-bar .le-selname b { color: #fff; }
+        .le-bar button { border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .08); color: #e2e8f0; font: inherit; font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+        .le-bar button:hover { background: rgba(255, 255, 255, .18); }
+        .le-bar .le-done { background: linear-gradient(135deg, #4f46e5, #2563eb); border-color: transparent; color: #fff; }
+        .le-bar .le-chk { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+        html[data-device="phone"] .btn-layout, html[data-device="phone"] .le-bar { display: none !important; }
+        @media print { .le-bar, .le-frame, .le-guide, .le-readout, .btn-layout { display: none !important; } body.le-editing .board-canvas { outline: none; background: none; } }
+        /* =================== END v5 LAYOUT EDITOR =================== */
     </style>
 </head>
 <body>
@@ -998,6 +1083,7 @@
         <button class="btn btn-add" onclick="openProjectModal(null)">＋ <span data-i18n="addProject">Add Project</span></button>
         <button type="button" class="btn btn-sections" id="btn-sections" onclick="toggleSectionsMenu(event)">☰ <span data-i18n="secManage">Sections</span> <span class="sec-count" id="sec-count">8/8</span></button>
         <button type="button" class="btn btn-newsec" onclick="openCsEditor(null)">▦ <span data-i18n="csNew">New section</span></button>
+        <button type="button" class="btn btn-sections btn-layout" id="btn-layout" onclick="leToggle()" title="Power BI-style layout editor">✥ <span data-i18n="leEdit">Edit layout</span></button>
         <input type="file" id="file-input" style="display:none;" onchange="loadFromBackupFile(this)">
     </div>
 
@@ -1364,6 +1450,8 @@
         <div style="margin-left: 25px;"><strong data-i18n="borderValidation">Border Validation:</strong> <span style="color:#2563eb; font-weight:bold;">■ Blue</span> <span data-i18n="plannedActive">Planned Active</span> | <span style="color:#16a34a; font-weight:bold;">■ Green</span> <span data-i18n="onTimeEarly">On Time / Early</span> | <span style="color:#dc2626; font-weight:bold;">■ Red</span> <span data-i18n="delayedExecution">Delayed Execution</span></div>
     </div>
 
+    <!-- v5: every dashboard section lives on this canvas, so it can be moved / resized like a Power BI report page -->
+    <div class="board-canvas" id="board-canvas">
     <div class="chart-card chart-card-full gantt-card" id="sec-gantt">
         <div class="gantt-head">
             <div class="gantt-head-text">
@@ -1485,6 +1573,7 @@
     </div>
 
     <div class="cs-container" id="cs-container"></div>
+    </div><!-- /board-canvas -->
 
     <div class="sec-empty" id="sec-empty"><div data-i18n="secEmpty">All sections are hidden.</div><button type="button" class="btn" onclick="restoreAllSections()" data-i18n="secRestoreAll">Restore all</button></div>
 
@@ -1531,6 +1620,8 @@
             <button type="button" class="st-done" onclick="closeStudio()" data-i18n="studioDone">Done</button>
         </div>
     </aside>
+    <div class="le-bar" id="le-bar" role="toolbar" aria-label="Layout editor"></div>
+    <div class="le-readout" id="le-readout"></div>
     <button type="button" class="fab-top" id="fab-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 
     <script>
@@ -1994,6 +2085,60 @@
             return (parseInt(p[1]||1) * 30.4) + parseInt(p[0]||1);
         }
 
+        // =================== GANTT TIMELINE v5: real calendar dates WITH years ===================
+        // The old Gantt turned every date into (month * 30.4 + day) and threw the year away, so a
+        // date in 2027 landed on top of the same month of 2026. Every date is now an absolute day
+        // number (days since 01/01/1970, UTC): a project that runs Nov 2026 -> Mar 2027 is drawn
+        // across both years, in order, and the axis / tooltip show the year.
+        const GANTT_DAY_MS = 86400000;
+        const GANTT_DATE_ORDER = ['basic_create','basic_appr','master_create','master_appr','spec_create','spec_appr','ringi_create','ringi_appr','po_p','po_r','construction_p','construction_r','trial_p','trial_r','eval_p','eval_r','appr_p','appr_r','ho_p','ho_r'];
+        function ganttDayValue(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / GANTT_DAY_MS); }
+        function ganttDateFromValue(v) { return new Date(Math.round(v) * GANTT_DAY_MS); }
+        function ganttMonthStart(y, m) { const idx = y * 12 + (m - 1); return ganttDayValue(Math.floor(idx / 12), (idx % 12) + 1, 1); }
+        function ganttFullYear(y) { y = parseInt(y, 10); if (isNaN(y)) return null; return y < 100 ? 2000 + y : y; }
+        // "DD/MM/YY", "DD/MM/YYYY" or "DD/MM" (the last one has no year -> y: null)
+        function ganttParseParts(str) {
+            const m = String(str || '').trim().match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{2}|\d{4}))?$/);
+            if (!m) return null;
+            const d = +m[1], mo = +m[2];
+            if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+            return { d, m: mo, y: m[3] ? ganttFullYear(m[3]) : null };
+        }
+        function ganttCurrentWeekParts() { const el = document.getElementById('date-current-week'); return ganttParseParts(el ? el.value : ''); }
+        function ganttReferenceYear() { const x = ganttCurrentWeekParts(); return (x && x.y) || new Date().getFullYear(); }
+        function ganttTodayValue() {
+            const x = ganttCurrentWeekParts(), now = new Date();
+            return x ? ganttDayValue(x.y || now.getFullYear(), x.m, x.d) : ganttDayValue(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        }
+        // Resolves every milestone date of one project to an absolute day number. Dates typed
+        // without a year ("20/12") borrow the year of the milestone before them; if that would put
+        // them clearly before the previous milestone (e.g. 15/11/26 followed by "10/01"), they roll
+        // over to the next year. Year-less dates before the first dated one borrow its year.
+        function ganttResolveDates(p) {
+            const parts = GANTT_DATE_ORDER.map(k => [k, ganttParseParts(p[k])]).filter(([, x]) => x);
+            const out = {};
+            const firstFull = parts.find(([, x]) => x.y);
+            const firstFullVal = firstFull ? ganttDayValue(firstFull[1].y, firstFull[1].m, firstFull[1].d) : null;
+            let refYear = firstFull ? firstFull[1].y : ganttReferenceYear();
+            let prev = null, seenFull = false;
+            parts.forEach(([k, x]) => {
+                let v;
+                if (x.y) { v = ganttDayValue(x.y, x.m, x.d); refYear = x.y; seenFull = true; }
+                else {
+                    v = ganttDayValue(refYear, x.m, x.d);
+                    if (!seenFull && firstFullVal !== null && v > firstFullVal + 120) v = ganttDayValue(refYear - 1, x.m, x.d);
+                    else if (prev !== null && v < prev - 120) { refYear += 1; v = ganttDayValue(refYear, x.m, x.d); }
+                }
+                out[k] = v; prev = v;
+            });
+            return out;
+        }
+        function ganttDateLabel(v) {
+            const dt = ganttDateFromValue(v);
+            return `${dt.getUTCDate()}/${getMonthNames()[dt.getUTCMonth()]}/${dt.getUTCFullYear()}`;
+        }
+        // =================== END GANTT TIMELINE v5 ===================
+
         function updateStatusSelectStyle(el, index, field) {
             currentProjects[index][field] = el.value;
             el.className = 'status-select ' + el.value;
@@ -2269,6 +2414,20 @@
                 const sheetProjects = rowsToProjects(parseCSV(text)).filter(p => p.project);
                 if (!sheetProjects.length) throw new Error('La hoja no tiene filas con la columna "project" llena.');
                 const specialRows = currentProjects.filter(p => p.is_special); // keep JO/TK/KPI rows untouched
+                // Keep each project's creation date across syncs (matched by name), and stamp rows that
+                // appear in the sheet for the first time so they get the "NEW / NUEVO" badge for a month.
+                // (A "created_at" column in the sheet, DD/MM/YY or YYYY-MM-DD, is also honoured.)
+                const nameKey = s => String(s || '').trim().toLowerCase();
+                const prevCreated = {}, prevNames = new Set();
+                currentProjects.filter(p => !p.is_special).forEach(p => { prevNames.add(nameKey(p.project)); if (p.created_at) prevCreated[nameKey(p.project)] = p.created_at; });
+                const syncedBefore = localStorage.getItem('facilities_gsheet_synced_once') === 'true';
+                sheetProjects.forEach(p => {
+                    if (p.created_at) return;
+                    const k = nameKey(p.project);
+                    if (prevCreated[k]) p.created_at = prevCreated[k];
+                    else if (syncedBefore && !prevNames.has(k)) p.created_at = new Date().toISOString();
+                });
+                localStorage.setItem('facilities_gsheet_synced_once', 'true');
                 currentProjects = sanitizeData([...sheetProjects, ...specialRows]);
                 renderTable();
                 buildAllCharts();
@@ -2661,7 +2820,7 @@
                 const {ctx, chartArea: {top, bottom}, scales: {x}} = chart;
                 if(!x) return;
                 const todayStr = document.getElementById('date-current-week').value || getTodayDDMMYY();
-                const todayScore = (parseInt(todayStr.split('/')[1]||6) * 30.4) + parseInt(todayStr.split('/')[0]||22);
+                const todayScore = ganttTodayValue(); // absolute day number (year included)
                 if (todayScore >= x.min && todayScore <= x.max) {
                     const xPos = x.getPixelForValue(todayScore);
                     ctx.save();
@@ -2896,6 +3055,43 @@
                 newWeekSaved: '今週の数値を「先週」として保存しました。今後、トレンド矢印とSカーブの比較線はこの数値と比較されます。'
             }
         };
+        // ---- v5 additions: "New" badge, Power BI chart catalogue, layout editor ----
+        Object.assign(I18N.en, {
+            newBadge: 'NEW', createdOn: 'Created',
+            ctGroupBars: 'Bar & column charts', ctGroupLines: 'Line, area & combo charts', ctGroupFlow: 'Flow, proportion & scatter', ctGroupOther: 'More',
+            ctBar: 'Clustered column', ctHBar: 'Clustered bar', ctStacked: 'Stacked column', ctHStacked: 'Stacked bar', ctStacked100: '100% stacked column', ctHStacked100: '100% stacked bar',
+            ctLine: 'Line', ctArea: 'Area', ctAreaStacked: 'Stacked area', ctArea100: '100% stacked area', ctComboStacked: 'Line & stacked column', ctComboClustered: 'Line & clustered column',
+            ctRibbon: 'Ribbon', ctWaterfall: 'Waterfall', ctFunnel: 'Funnel', ctScatter: 'Scatter', ctPie: 'Pie', ctDoughnut: 'Donut', ctStepped: 'Step line', ctPolar: 'Polar area', ctRadar: 'Radar',
+            cd_hstacked: 'Compares parts of a whole, horizontally.', cd_stacked: 'Compares parts of a whole, vertically.', cd_hbar: 'Compares individual values across categories, horizontally.', cd_bar: 'Compares individual values across categories, vertically.', cd_hstacked100: 'Relative % of each category in horizontal bars.', cd_stacked100: 'Relative % of each category in vertical columns.',
+            cd_line: 'Shows trends over time.', cd_area: 'Like a line, with the area below filled to stress volume.', cd_areaStacked: 'Evolution of several accumulated series.', cd_area100: 'Accumulated percentage change over time.', cd_comboStacked: 'Stacked columns + a line to compare two different metrics.', cd_comboClustered: 'Clustered columns + a trend line.',
+            cd_ribbon: 'Which category ranks highest in each period.', cd_waterfall: 'How a starting value goes up or down through positive and negative changes.', cd_funnel: 'Sequential stages of a process (like a sales funnel).', cd_scatter: 'Relationship between two or three numeric variables.', cd_pie: 'Proportions of a total, in slices.', cd_doughnut: 'Like a pie, with a hole in the centre.', cd_stepped: 'Line that changes in steps.', cd_polar: 'Values as sectors of equal angle.', cd_radar: 'Several values on radial axes.',
+            wfUp: 'Increase', wfDown: 'Decrease', wfTotal: 'Total', ctParetoLine: 'Cumulative %', ctLineSeries: 'Line',
+            leEdit: 'Edit layout', leEditing: 'Editing layout', leHint: 'Drag to move · drag the corners/edges to resize · arrow keys nudge', leGrid: 'Grid', leSnap: 'Guides', leReset: 'Reset layout', leResetConfirm: 'Go back to the original layout? Your custom positions and sizes will be lost.', leDone: 'Done', leHalfL: '½ left', leHalfR: '½ right', leFull: 'Full width', leThird: '⅓', leMove: 'Move', leSelected: 'Selected'
+        });
+        Object.assign(I18N.es, {
+            newBadge: 'NUEVO', createdOn: 'Creado',
+            ctGroupBars: 'Gráficos de barras y columnas', ctGroupLines: 'Líneas, áreas y combinados', ctGroupFlow: 'Flujo, proporción y dispersión', ctGroupOther: 'Más',
+            ctBar: 'Columnas agrupadas', ctHBar: 'Barras agrupadas', ctStacked: 'Columnas apiladas', ctHStacked: 'Barras apiladas', ctStacked100: 'Columnas 100% apiladas', ctHStacked100: 'Barras 100% apiladas',
+            ctLine: 'Líneas', ctArea: 'Áreas', ctAreaStacked: 'Áreas apiladas', ctArea100: 'Áreas 100% apiladas', ctComboStacked: 'Líneas y columnas apiladas', ctComboClustered: 'Líneas y columnas agrupadas',
+            ctRibbon: 'Cinta (Ribbon)', ctWaterfall: 'Cascada', ctFunnel: 'Embudo', ctScatter: 'Dispersión', ctPie: 'Circular', ctDoughnut: 'Anillos', ctStepped: 'Línea escalonada', ctPolar: 'Área polar', ctRadar: 'Radar',
+            cd_hstacked: 'Compara partes de un todo de forma horizontal.', cd_stacked: 'Compara partes de un todo de forma vertical.', cd_hbar: 'Compara valores individuales entre categorías horizontalmente.', cd_bar: 'Compara valores individuales entre categorías verticalmente.', cd_hstacked100: 'Muestra el porcentaje relativo de cada categoría en barras horizontales.', cd_stacked100: 'Muestra el porcentaje relativo de cada categoría en columnas verticales.',
+            cd_line: 'Muestra tendencias a lo largo del tiempo.', cd_area: 'Similar al de líneas, pero con el área inferior rellena para enfatizar el volumen.', cd_areaStacked: 'Muestra la evolución de varias series acumuladas.', cd_area100: 'Muestra el cambio porcentual acumulado en el tiempo.', cd_comboStacked: 'Combina columnas apiladas con una línea para comparar dos métricas distintas.', cd_comboClustered: 'Combina columnas agrupadas con una línea de tendencia.',
+            cd_ribbon: 'Muestra qué categoría tiene el rango más alto en cada periodo.', cd_waterfall: 'Visualiza cómo un valor inicial aumenta o disminuye mediante cambios positivos y negativos.', cd_funnel: 'Representa etapas secuenciales de un proceso (como un embudo de ventas).', cd_scatter: 'Muestra la relación entre dos o tres variables numéricas.', cd_pie: 'Muestra proporciones de un total en sectores.', cd_doughnut: 'Similar al circular, con un espacio central.', cd_stepped: 'Línea que cambia en escalones.', cd_polar: 'Valores como sectores del mismo ángulo.', cd_radar: 'Varios valores sobre ejes radiales.',
+            wfUp: 'Aumento', wfDown: 'Disminución', wfTotal: 'Total', ctParetoLine: '% acumulado', ctLineSeries: 'Línea',
+            leEdit: 'Editar diseño', leEditing: 'Editando diseño', leHint: 'Arrastra para mover · arrastra esquinas/bordes para escalar · flechas para ajuste fino', leGrid: 'Cuadrícula', leSnap: 'Guías', leReset: 'Restablecer diseño', leResetConfirm: '¿Volver al diseño original? Se perderán las posiciones y tamaños personalizados.', leDone: 'Listo', leHalfL: '½ izquierda', leHalfR: '½ derecha', leFull: 'Ancho completo', leThird: '⅓', leMove: 'Mover', leSelected: 'Seleccionado'
+        });
+        Object.assign(I18N.ja, {
+            newBadge: '新規', createdOn: '作成日',
+            ctGroupBars: '棒グラフ・縦棒グラフ', ctGroupLines: '折れ線・面・複合グラフ', ctGroupFlow: 'フロー・構成比・散布図', ctGroupOther: 'その他',
+            ctBar: '集合縦棒', ctHBar: '集合横棒', ctStacked: '積み上げ縦棒', ctHStacked: '積み上げ横棒', ctStacked100: '100%積み上げ縦棒', ctHStacked100: '100%積み上げ横棒',
+            ctLine: '折れ線', ctArea: '面', ctAreaStacked: '積み上げ面', ctArea100: '100%積み上げ面', ctComboStacked: '折れ線と積み上げ縦棒', ctComboClustered: '折れ線と集合縦棒',
+            ctRibbon: 'リボン', ctWaterfall: 'ウォーターフォール', ctFunnel: 'じょうご', ctScatter: '散布図', ctPie: '円', ctDoughnut: 'ドーナツ', ctStepped: '階段線', ctPolar: '極座標', ctRadar: 'レーダー',
+            cd_hstacked: '全体に対する各部分を横方向に比較。', cd_stacked: '全体に対する各部分を縦方向に比較。', cd_hbar: 'カテゴリー間の個別値を横方向に比較。', cd_bar: 'カテゴリー間の個別値を縦方向に比較。', cd_hstacked100: '各カテゴリーの相対的な割合を横棒で表示。', cd_stacked100: '各カテゴリーの相対的な割合を縦棒で表示。',
+            cd_line: '時間の経過による傾向を表示。', cd_area: '折れ線の下を塗りつぶし、量を強調。', cd_areaStacked: '複数系列の累積の推移を表示。', cd_area100: '累積の割合の変化を表示。', cd_comboStacked: '積み上げ縦棒と折れ線で2つの指標を比較。', cd_comboClustered: '集合縦棒と傾向線を組み合わせ。',
+            cd_ribbon: '各期間で最も順位の高いカテゴリーを表示。', cd_waterfall: '開始値が増減によってどう変化するかを表示。', cd_funnel: 'プロセスの段階を順に表示（営業ファネルなど）。', cd_scatter: '2つまたは3つの数値の関係を表示。', cd_pie: '全体に対する割合を扇形で表示。', cd_doughnut: '円グラフの中央に穴があるもの。', cd_stepped: '階段状に変化する線。', cd_polar: '同じ角度の扇形で値を表示。', cd_radar: '放射状の軸に複数の値を表示。',
+            wfUp: '増加', wfDown: '減少', wfTotal: '合計', ctParetoLine: '累積 %', ctLineSeries: '折れ線',
+            leEdit: 'レイアウト編集', leEditing: 'レイアウト編集中', leHint: 'ドラッグで移動 · 角／辺をドラッグでサイズ変更 · 矢印キーで微調整', leGrid: 'グリッド', leSnap: 'ガイド', leReset: 'レイアウトをリセット', leResetConfirm: '元のレイアウトに戻しますか？カスタムの位置とサイズは失われます。', leDone: '完了', leHalfL: '左 ½', leHalfR: '右 ½', leFull: '全幅', leThird: '⅓', leMove: '移動', leSelected: '選択中'
+        });
         const LANG_KEY = 'facilities_lang';
         function getLang() {
             let saved = null;
@@ -2966,7 +3162,8 @@
         document.addEventListener('touchstart', (e) => {
             if (e.target && e.target.id === 'ganttChartCanvas') return;
             if (e.target && e.target.id === 'cumulativeSChartCanvas') return;
-            ['gantt-tooltip', 'scurve-tooltip'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('show'); });
+            if (e.target && e.target.tagName === 'CANVAS') return; // a tap on another chart shows its own tooltip
+            ['gantt-tooltip', 'scurve-tooltip', 'chart-tip'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('show'); });
             ganttLastTapIdx = null;
         }, { passive: true });
         applyDeviceLayout(); // set immediately so the first render already uses the right layout
@@ -3076,16 +3273,35 @@
                         const n = rows.length;
                         ctx.save();
                         const gridOn = getChartStyle('chart1').grid;
-                        if (!isProgress && x && gridOn) {
-                            for (let m = 1; m <= 12; m++) {
-                                const a = Math.max(x.getPixelForValue(monthStartValue(m)), left);
-                                const b = Math.min(x.getPixelForValue(monthStartValue(m + 1)), right);
+                        if (!isProgress && x) {
+                            // Month bands across the WHOLE range (can span several years) + a stronger
+                            // line and a year tag at every 1st of January.
+                            const d0 = ganttDateFromValue(x.min);
+                            const y0 = d0.getUTCFullYear(), m0 = d0.getUTCMonth() + 1;
+                            const yearMarks = [];
+                            for (let i = 0; i < 600; i++) {
+                                const av = ganttMonthStart(y0, m0 + i);
+                                if (av >= x.max) break;
+                                const bv = ganttMonthStart(y0, m0 + i + 1);
+                                const absM = y0 * 12 + (m0 - 1) + i; // absolute month index
+                                const a = Math.max(x.getPixelForValue(av), left), b = Math.min(x.getPixelForValue(bv), right);
                                 if (b <= left || a >= right) continue;
-                                if (m % 2 === 1) { ctx.fillStyle = 'rgba(30, 64, 175, 0.035)'; ctx.fillRect(a, top, b - a, bottom - top); }
-                                const bx = x.getPixelForValue(monthStartValue(m));
-                                if (bx > left + 1 && bx < right - 1) { ctx.strokeStyle = '#e5eaf2'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx, top); ctx.lineTo(bx, bottom); ctx.stroke(); }
+                                if (gridOn && absM % 2 === 0) { ctx.fillStyle = 'rgba(30, 64, 175, 0.035)'; ctx.fillRect(a, top, b - a, bottom - top); }
+                                const bx = x.getPixelForValue(av);
+                                const isJan = absM % 12 === 0;
+                                if (isJan) yearMarks.push({ x: Math.max(bx, left), year: Math.floor(absM / 12) });
+                                if (bx > left + 1 && bx < right - 1 && (gridOn || isJan)) {
+                                    ctx.strokeStyle = isJan ? '#94a3b8' : '#e5eaf2'; ctx.lineWidth = isJan ? 1.6 : 1;
+                                    ctx.setLineDash(isJan ? [5, 4] : []);
+                                    ctx.beginPath(); ctx.moveTo(bx, top); ctx.lineTo(bx, bottom); ctx.stroke();
+                                    ctx.setLineDash([]);
+                                }
                             }
-                        }
+                            // Year tags: one at the left edge (first year shown) + one at every January.
+                            // They are painted later (afterDraw) in the empty strip ABOVE the bars.
+                            if (!yearMarks.length || yearMarks[0].x > left + 40) yearMarks.unshift({ x: left, year: y0 });
+                            chart.$ganttYearMarks = yearMarks;
+                        } else { chart.$ganttYearMarks = []; }
                         if (n) {
                             const bandH = (bottom - top) / n;
                             const active = chart.getActiveElements();
@@ -3100,6 +3316,28 @@
                                 ctx.beginPath(); ctx.arc(left - 8, top + (i + 0.5) * bandH, 3.5, 0, Math.PI * 2); ctx.fill();
                             });
                         }
+                        ctx.restore();
+                    } catch (e) {}
+                },
+                afterDraw(chart) {
+                    try {
+                        const marks = chart.$ganttYearMarks; if (!marks || !marks.length) return;
+                        const { ctx, chartArea: { top, right } } = chart;
+                        ctx.save();
+                        ctx.font = '800 11px "Inter", "Segoe UI", sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+                        const h = 17, y = top - h - 4; // sits in the gap between the month labels and the first bar
+                        let lastEnd = -Infinity;
+                        marks.forEach(mk => {
+                            const label = String(mk.year), w = ctx.measureText(label).width + 14;
+                            let x = Math.max(chart.chartArea.left, Math.round(mk.x - w / 2)); // centred on the January line
+                            if (x + w > right) x = right - w;
+                            if (x < lastEnd + 4) return;                // never overlap two tags
+                            ctx.shadowColor = 'rgba(15, 23, 42, 0.25)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+                            ctx.fillStyle = '#1e3a8a'; roundRectPath(ctx, x, y, w, h, 8.5); ctx.fill();
+                            ctx.shadowColor = 'transparent';
+                            ctx.fillStyle = '#ffffff'; ctx.fillText(label, x + 7, y + h / 2 + 0.5);
+                            lastEnd = x + w;
+                        });
                         ctx.restore();
                     } catch (e) {}
                 }
@@ -3185,6 +3423,54 @@
                             }
                             ctx.restore();
                         });
+                    } catch (e) {}
+                }
+            };
+        }
+        // ---- "NEW / NUEVO / 新規" badge: shown during the first month after a project is created ----
+        // created_at is stamped when a project is added (form, + Add Project, or a new row that
+        // first shows up in the Google Sheet sync). It travels with the data (shared file / backup).
+        const GANTT_NEW_FONT = '800 9.5px "Inter", "Segoe UI", sans-serif';
+        function projectCreatedDate(p) {
+            const v = p && p.created_at; if (!v) return null;
+            let d = null;
+            if (/^\d{4}-\d{2}-\d{2}/.test(String(v))) d = new Date(v);
+            else d = parseDDMMYY(String(v));
+            return d && !isNaN(d.getTime()) ? d : null;
+        }
+        function isProjectNew(p) {
+            const d = projectCreatedDate(p); if (!d) return false;
+            const limit = new Date(d.getTime()); limit.setMonth(limit.getMonth() + 1);
+            return Date.now() < limit.getTime();
+        }
+        function makeGanttNewBadgePlugin(rows) {
+            return {
+                id: 'ganttNewBadge',
+                afterDraw(chart) {
+                    try {
+                        const ys = chart.scales.y; if (!ys || !rows.some(r => r.__isNew)) return;
+                        const items = typeof ys.getLabelItems === 'function' ? ys.getLabelItems() : null;
+                        const ctx = chart.ctx, label = t('newBadge');
+                        ctx.save();
+                        rows.forEach((row, i) => {
+                            if (!row.__isNew) return;
+                            const it = items && items[i];
+                            const y = it ? it.options.translation[1] : ys.getPixelForTick(i);
+                            const anchorX = it ? it.options.translation[0] : ys.right - 16;
+                            const txt = it ? (Array.isArray(it.label) ? it.label[0] : it.label) : String(chart.data.labels[i] || '');
+                            ctx.font = (it && it.font && it.font.string) || '600 12px sans-serif';
+                            const tw = ctx.measureText(String(txt)).width;
+                            const align = it && it.options.textAlign;
+                            const textLeft = align === 'left' ? anchorX : (align === 'center' ? anchorX - tw / 2 : anchorX - tw);
+                            ctx.font = GANTT_NEW_FONT;
+                            const pw = ctx.measureText(label).width + 10, ph = 15;
+                            const px = Math.max(2, textLeft - pw - 6), py = y - ph / 2;
+                            const g = ctx.createLinearGradient(px, 0, px + pw, 0); g.addColorStop(0, '#10b981'); g.addColorStop(1, '#0d9488');
+                            ctx.fillStyle = g; roundRectPath(ctx, px, py, pw, ph, 7.5); ctx.fill();
+                            ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                            ctx.fillText(label, px + pw / 2, py + ph / 2 + 0.5);
+                        });
+                        ctx.restore();
                     } catch (e) {}
                 }
             };
@@ -3303,6 +3589,14 @@
             { name: "Lenin Wenceslao",       aliases: ["lenin", "wenceslao", "wences"], photo: PHOTO_LENIN, color: "#0891b2" }
         ];
 
+        function stripAccents(s) {
+            return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        // Finds the best-matching person for a free-typed PIC/backup field like
+        // "DIEGO BKUP", "PEDRO JORGE" or "ANDRÉS LUIS" -- these fields were never a
+        // clean enum, so this matches by alias substring and prefers the earliest
+        // (leftmost) match in the text, which is almost always the primary name.
         // KTMEX V9.19.20: parte una etiqueta en renglones de hasta «max» caracteres (máximo 5 renglones).
         function ktmexPartirEtiqueta(texto, max) {
             const palabras = String(texto || '').split(/\s+/).filter(Boolean); if (!palabras.length) return '';
@@ -3315,14 +3609,6 @@
         function ktmexAnchoColumna(chart, n) { const ca = chart.chartArea; return ((ca && ca.right > ca.left) ? ca.right - ca.left : chart.width * 0.85) / Math.max(1, n); }
         // Columnas angostas: la letra de la etiqueta baja hasta 8 px para que las palabras largas quepan.
         function ktmexTamEtiqueta(chart, n, fs) { const w = ktmexAnchoColumna(chart, n); return w >= 110 ? fs : Math.max(8, Math.min(fs, Math.floor(w / 9.5))); }
-        function stripAccents(s) {
-            return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        }
-
-        // Finds the best-matching person for a free-typed PIC/backup field like
-        // "DIEGO BKUP", "PEDRO JORGE" or "ANDRÉS LUIS" -- these fields were never a
-        // clean enum, so this matches by alias substring and prefers the earliest
-        // (leftmost) match in the text, which is almost always the primary name.
         function findPersonForText(text) {
             const norm = stripAccents(String(text || '').toLowerCase());
             if (!norm.trim()) return null;
@@ -3464,32 +3750,92 @@
             // mode:'index' hover returns every dataset's point at this stage (Planned,
             // Actual, maybe Last Week) regardless of which line the cursor is nearest --
             // show all of them, then the Actual-dataset's real project list + comments.
-            const headerLines = tt.dataPoints.map(d => `<div class="gt-row">${d.dataset.label}: <b>${Math.round(d.raw)}%</b></div>`).join('');
+            const fmtPoint = (d) => {
+                const raw = d.raw;
+                if (typeof raw === 'number') return `${Math.round(raw)}%`;
+                if (d.dataset._raw && d.dataset._raw[d.dataIndex] !== undefined) return `${Math.round(d.dataset._raw[d.dataIndex] * 10) / 10}%`;
+                if (raw && raw.x !== undefined) return `${Math.round(raw.x)}% → ${Math.round(raw.y)}%`;
+                return d.formattedValue;
+            };
+            const dsName = (d) => (d.dataset._label ? d.dataset._label[d.dataIndex] : d.dataset.label);
+            const headerLines = tt.dataPoints.map(d => `<div class="gt-row">${escapeAttr(dsName(d))}: <b>${fmtPoint(d)}</b></div>`).join('');
 
-            const maxShown = 6;
-            const shown = stage.projects.slice(0, maxShown).map(proj => {
-                const comment = proj.comments ? escapeAttr(proj.comments).replace(/\n/g, ' ') : t('noWeeklyComment');
-                const trimmed = comment.length > 90 ? comment.substring(0, 90) + '…' : comment;
-                return `<div class="gt-list-item"><span class="gt-list-name">${escapeAttr(proj.project)}</span><span class="gt-list-comment">💬 ${trimmed}</span></div>`;
+            // v5: EVERY project at this stage and its FULL weekly comment (no "…", no cap, no scrollbar);
+            // fitTooltip() spreads the list into columns when it would not fit on screen.
+            const shown = stage.projects.map(proj => {
+                const comment = proj.comments ? escapeAttr(String(proj.comments).trim()).replace(/\n+/g, '<br>') : t('noWeeklyComment');
+                return `<div class="gt-list-item"><span class="gt-list-name">${escapeAttr(proj.project)}</span><span class="gt-list-comment">💬 ${comment}</span></div>`;
             }).join('');
-            const more = stage.projects.length > maxShown ? `<div class="gt-row">${t('andMore', { n: stage.projects.length - maxShown })}</div>` : '';
             const listHTML = stage.projects.length
-                ? `<div class="gt-list">${shown}${more}</div>`
+                ? `<div class="gt-list">${shown}</div>`
                 : `<div class="gt-row" style="margin-top:6px;">${t('noProjectsAtStage')}</div>`;
 
             el.innerHTML = `<div class="gt-title">${stage.label}</div>${headerLines}${listHTML}`;
 
-            const wrapper = context.chart.canvas.parentElement;
-            const wrapperRect = wrapper.getBoundingClientRect();
-            let left = tt.caretX + 16;
-            let top = tt.caretY - 10;
-            const elWidth = 340;
-            if (left + elWidth > wrapperRect.width) left = tt.caretX - elWidth - 16;
-            if (left < 0) left = 4;
-            el.style.left = left + 'px';
-            el.style.top = Math.max(4, top) + 'px';
-            el.classList.add('show');
+            const r = context.chart.canvas.getBoundingClientRect();
+            fitTooltip(el, r.left + tt.caretX, r.top + tt.caretY);
         }
+
+        // ---- v5: shared placement for every hover info window ----
+        // Puts the tooltip next to the pointer (flipping to the other side near the screen edge) and
+        // makes sure the WHOLE text is visible without any scrollbar: when it is taller than the
+        // window it switches to 2 columns, then 3, then a slightly smaller font.
+        function fitTooltip(el, ax, ay) {
+            if (!el) return;
+            if (el.parentElement !== document.body) document.body.appendChild(el);
+            const FIT = ['cols-2', 'cols-3', 'dense', 'denser'];
+            el.classList.remove(...FIT);
+            el.style.left = '0px'; el.style.top = '0px';
+            el.classList.add('show');
+            const vh = window.innerHeight - 16;
+            const steps = [[], ['cols-2'], ['cols-3'], ['cols-3', 'dense'], ['cols-3', 'denser']];
+            for (const s of steps) {
+                el.classList.remove(...FIT); s.forEach(c => el.classList.add(c));
+                if (el.offsetHeight <= vh) break;
+            }
+            const w = el.offsetWidth, h = el.offsetHeight, vw = window.innerWidth;
+            let left = ax + 16;
+            if (left + w > vw - 8) left = ax - w - 16;
+            if (left < 8) left = Math.max(8, Math.min(vw - w - 8, ax - w / 2));
+            let top = ay - 12;
+            if (top + h > window.innerHeight - 8) top = window.innerHeight - h - 8;
+            if (top < 8) top = 8;
+            el.style.left = Math.round(left) + 'px'; el.style.top = Math.round(top) + 'px';
+        }
+        function hideAllChartTips() { ['gantt-tooltip', 'scurve-tooltip', 'chart-tip'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('show'); }); }
+        // Generic HTML tooltip used by every other chart (3-8 and custom sections) instead of the
+        // canvas tooltip -- the canvas one draws each line on a single row and cuts long comments.
+        function chartHtmlTooltip(context) {
+            let el = document.getElementById('chart-tip');
+            if (!el) { el = document.createElement('div'); el.id = 'chart-tip'; el.className = 'gantt-tooltip wide'; document.body.appendChild(el); }
+            const tt = context.tooltip;
+            if (!tt || tt.opacity === 0 || !tt.body || !tt.body.length) { el.classList.remove('show'); return; }
+            const esc = s => escapeAttr(String(s == null ? '' : s));
+            const lines = arr => (arr || []).filter(s => String(s).trim() !== '');
+            const swatch = (i) => {
+                const c = tt.labelColors && tt.labelColors[i]; if (!c) return '';
+                const col = [c.backgroundColor, c.borderColor].find(v => typeof v === 'string' && v && !/rgba\([^)]*,\s*0\)/.test(v)) || '#94a3b8';
+                return `<i class="ct-sw" style="background:${col}"></i>`;
+            };
+            let h = '';
+            const title = lines(tt.title);
+            if (title.length) h += `<div class="gt-title">${title.map(esc).join('<br>')}</div>`;
+            const before = lines(tt.beforeBody); if (before.length) h += before.map(s => `<div class="gt-row">${esc(s)}</div>`).join('');
+            h += '<div class="ct-body">';
+            tt.body.forEach((b, i) => {
+                lines(b.before).forEach(s => { h += `<div class="ct-sub">${esc(s)}</div>`; });
+                lines(b.lines).forEach(s => { h += `<div class="ct-line">${swatch(i)}<span>${esc(s)}</span></div>`; });
+                lines(b.after).forEach(s => { h += `<div class="ct-sub">${esc(s)}</div>`; });
+            });
+            h += '</div>';
+            const after = lines(tt.afterBody);
+            if (after.length) h += `<div class="gt-comment">${after.map(esc).join('<br>')}</div>`;
+            const foot = lines(tt.footer); if (foot.length) h += foot.map(s => `<div class="gt-row" style="opacity:.8">${esc(s)}</div>`).join('');
+            el.innerHTML = h;
+            const r = context.chart.canvas.getBoundingClientRect();
+            fitTooltip(el, r.left + tt.caretX, r.top + tt.caretY);
+        }
+        window.addEventListener('scroll', () => hideAllChartTips(), { passive: true });
 
         // Builds and positions the custom floating HTML tooltip for the Gantt chart.
         // A native Chart.js canvas tooltip can only show plain text, so it can't embed
@@ -3506,7 +3852,7 @@
             const view = getGanttView();
             const rangeLine = view === 'progress'
                 ? `<div class="gt-row">${t('progressLabel')}: <b>${Math.round(computeProjectProgressPct(row))}%</b> ${t('complete')}</div>`
-                : `<div class="gt-row">${dayOfYearLabel(row.span.start)} → ${dayOfYearLabel(row.span.end)} (${t('deadline')})</div>`;
+                : `<div class="gt-row">${ganttDateLabel(row.span.start)} → ${ganttDateLabel(row.span.end)} (${t('deadline')})</div>`;
             const statusLine = `<div class="gt-row">${t('statusLabel')}: <b>${t(row.status_curr || 'vacio')}</b></div>`;
             const avatars = ['pic_main','pic_b1','pic_b2']
                 .map((key, i) => avatarChipHTML(row[key], [t('roleResponsible'), t('roleBackup1'), t('roleBackup2')][i]))
@@ -3518,27 +3864,22 @@
             const pctNow = computeProjectProgressPct(row);
             const metaLine = row.category ? `<div class="gt-meta"><span class="gt-cat" style="background:${categoryColor(row.category)}">${escapeAttr(row.category)}</span><span>${pctNow}% ${t('complete')}</span></div>` : '';
             const progBar = `<div class="gt-prog"><span style="width:${pctNow}%;background:${pal.bg}"></span></div>`;
-            el.innerHTML = `<div class="gt-title">${escapeAttr(row.project)}</div>${metaLine}${progBar}${rangeLine}${statusLine}${avatars ? `<div class="gt-avatars">${avatars}</div>` : ''}${commentHTML}<div class="gt-row" style="margin-top:6px;opacity:.75;">${t('clickToEditProject')}</div>`;
+            const createdD = row.__isNew ? projectCreatedDate(row) : null;
+            const newChip = row.__isNew ? ` <span class="gt-new">${escapeAttr(t('newBadge'))}</span>` : '';
+            const createdLine = createdD ? `<div class="gt-row">${t('createdOn')}: <b>${fmtDDMMYY(createdD)}</b></div>` : '';
+            el.innerHTML = `<div class="gt-title">${escapeAttr(row.project)}${newChip}</div>${metaLine}${progBar}${rangeLine}${statusLine}${createdLine}${avatars ? `<div class="gt-avatars">${avatars}</div>` : ''}${commentHTML}<div class="gt-row" style="margin-top:6px;opacity:.75;">${t('clickToEditProject')}</div>`;
 
-            const wrapper = document.getElementById('gantt-chart-wrapper');
-            const wrapperRect = wrapper.getBoundingClientRect();
-            let left = tt.caretX + 16;
-            let top = tt.caretY - 10;
-            const elWidth = 300; // approx max-width + padding, used to keep the tooltip on-screen
-            if (left + elWidth > wrapperRect.width) left = tt.caretX - elWidth - 16;
-            if (left < 0) left = 4;
-            el.style.left = left + 'px';
-            el.style.top = Math.max(4, top) + 'px';
-            el.classList.add('show');
+            // Fixed-position + auto-fit: always shows the whole text, never needs a scrollbar.
+            const r = context.chart.canvas.getBoundingClientRect();
+            fitTooltip(el, r.left + tt.caretX, r.top + tt.caretY);
         }
 
         // Formats a name list for a tooltip: bullet lines, capped so the tooltip
         // doesn't grow to cover half the screen when many projects share a status.
-        function formatNameListForTooltip(names, maxShown = 8) {
-            if (!names.length) return ['No projects yet'];
-            const shown = names.slice(0, maxShown).map(n => `• ${n}`);
-            if (names.length > maxShown) shown.push(`…and ${names.length - maxShown} more`);
-            return shown;
+        function formatNameListForTooltip(names) {
+            // v5: list every name (the HTML tooltip auto-fits, so nothing is cut with "…and N more").
+            if (!names || !names.length) return [t('noProjectsYet')];
+            return names.map(n => `• ${n}`);
         }
 
         function buildAllCharts(isInitialLoad = true) {
@@ -3555,16 +3896,17 @@
                 // Special tracking rows (Job Orders / Work Tickets) don't have a real project deadline,
                 // so they're excluded from this specific overlap/deadline view.
                 function getProjectSpan(p) {
-                    const startFields = ['basic_create','master_create','spec_create','ringi_create','po_p','construction_p'];
-                    const startVals = startFields.map(k => convertToDaysValue(p[k], null)).filter(v => v !== null && v > 0);
-                    let start = startVals.length ? Math.min(...startVals) : convertToDaysValue(p.construction_p||p.po_p, 150);
-
-                    let end = convertToDaysValue(p.ho_p, null);
-                    if (end === null) {
-                        const endFields = ['appr_r','eval_r','trial_r','construction_r','po_r','appr_p','eval_p','trial_p'];
-                        const endVals = endFields.map(k => convertToDaysValue(p[k], null)).filter(v => v !== null && v > 0);
-                        end = endVals.length ? Math.max(...endVals) : start + 60;
+                    // Absolute day numbers (year included) -- see GANTT TIMELINE v5.
+                    const dv = ganttResolveDates(p);
+                    const pick = (keys) => keys.map(k => dv[k]).filter(v => v !== undefined && v !== null);
+                    const startVals = pick(['basic_create','master_create','spec_create','ringi_create','po_p','construction_p']);
+                    let end = dv.ho_p;
+                    if (end === undefined) {
+                        const endVals = pick(['appr_r','eval_r','trial_r','construction_r','po_r','appr_p','eval_p','trial_p']);
+                        end = endVals.length ? Math.max(...endVals) : undefined;
                     }
+                    let start = startVals.length ? Math.min(...startVals) : (end !== undefined ? end - 60 : ganttTodayValue());
+                    if (end === undefined) end = start + 60;
                     if (end <= start) end = start + 14;
                     return { start, end };
                 }
@@ -3580,7 +3922,7 @@
                 const ganttAllRows = currentProjects
                     .map((p, idx) => Object.assign({ __idx: idx }, p))
                     .filter(p => !p.is_special)
-                    .map(p => Object.assign({ span: getProjectSpan(p), pct: computeProjectProgressPct(p) }, p))
+                    .map(p => Object.assign({ span: getProjectSpan(p), pct: computeProjectProgressPct(p), __isNew: isProjectNew(p) }, p))
                     .sort((a, b) => a.span.start - b.span.start);
                 renderGanttFilterChips(ganttAllRows);
                 const ganttRowsBase = ganttAllRows.filter(ganttRowMatchesFilter);
@@ -3605,13 +3947,14 @@
                 const ganttWrapper = document.getElementById('gantt-chart-wrapper');
                 if (ganttWrapper) ganttWrapper.style.height = computeGanttHeight(ganttRows.length) + 'px';
 
-                // Snap the timeline to whole months so the month bands line up cleanly.
-                let minScale = monthStartValue(1), maxScale = monthStartValue(13);
+                // Snap the timeline to whole months (across years) so the month bands line up cleanly.
+                const refY = ganttReferenceYear();
+                let minScale = ganttMonthStart(refY, 1), maxScale = ganttMonthStart(refY + 1, 1);
                 if (ganttRows.length) {
-                    const mFirst = monthFromValue(Math.min(...ganttRows.map(p => p.span.start)));
-                    const mLast = monthFromValue(Math.max(...ganttRows.map(p => p.span.end)));
-                    minScale = monthStartValue(mFirst);
-                    maxScale = monthStartValue(Math.max(mLast, mFirst) + 1);
+                    const dFirst = ganttDateFromValue(Math.min(...ganttRows.map(p => p.span.start)));
+                    const dLast = ganttDateFromValue(Math.max(...ganttRows.map(p => p.span.end)));
+                    minScale = ganttMonthStart(dFirst.getUTCFullYear(), dFirst.getUTCMonth() + 1);
+                    maxScale = ganttMonthStart(dLast.getUTCFullYear(), dLast.getUTCMonth() + 2);
                 }
 
                 // Rebuilding the chart destroys its hover state with no mouseout event,
@@ -3682,21 +4025,40 @@
                                 ? { position: 'top', min: 0, max: 100, ticks: { stepSize: 25, callback: (v) => v + '%', font: ganttAxisFont, color: '#475569' }, grid: { color: '#eef2f7' }, border: { display: false } }
                                 : {
                                     position: 'top', min: minScale, max: maxScale,
-                                    // One label per month, centred in its band.
+                                    // One label per month (centred in its band) with its YEAR underneath. On a
+                                    // long, multi-year range the labels thin out to every 2/3/4/6/12 months.
                                     afterBuildTicks: (axis) => {
+                                        const d0 = ganttDateFromValue(axis.min);
+                                        const y0 = d0.getUTCFullYear(), m0 = d0.getUTCMonth() + 1;
+                                        let nMonths = 0; while (nMonths < 600 && ganttMonthStart(y0, m0 + nMonths) < axis.max) nMonths++;
+                                        const width = axis.width || (axis.chart && axis.chart.width) || 900;
+                                        const maxTicks = Math.max(2, Math.floor(width / (currentDevice === 'phone' ? 34 : 50)));
+                                        const step = [1, 2, 3, 4, 6, 12, 24].find(s => Math.ceil(nMonths / s) <= maxTicks) || 24;
                                         const ticks = [];
-                                        for (let m = 1; m <= 12; m++) { const c = m * 30.4 + 16; if (c >= axis.min && c <= axis.max) ticks.push({ value: c }); }
+                                        for (let i = 0; i < nMonths; i++) {
+                                            const absM = y0 * 12 + (m0 - 1) + i;
+                                            if (step > 1 && absM % step !== 0) continue;
+                                            const a = ganttMonthStart(y0, m0 + i), b = ganttMonthStart(y0, m0 + i + 1);
+                                            const c = (a + b) / 2;
+                                            if (c >= axis.min && c <= axis.max) ticks.push({ value: c });
+                                        }
                                         axis.ticks = ticks;
                                     },
-                                    ticks: { autoSkip: false, maxRotation: 0, callback: (v) => { const nm = getMonthNames()[monthFromValue(v) - 1]; return currentDevice === 'phone' ? nm.replace('月', '').slice(0, getLang() === 'ja' ? 2 : 1) : nm; }, font: ganttAxisFont, color: '#475569' },
+                                    ticks: { autoSkip: false, maxRotation: 0, callback: (v) => {
+                                        const dt = ganttDateFromValue(v), nm = getMonthNames()[dt.getUTCMonth()], yr = dt.getUTCFullYear();
+                                        if (currentDevice === 'phone') return [nm.replace('月', '').slice(0, getLang() === 'ja' ? 2 : 3), "'" + String(yr).slice(2)];
+                                        return [nm, String(yr)];
+                                    }, font: ganttAxisFont, color: '#475569', padding: 26 },
                                     grid: { display: false }, border: { display: false }
                                   },
-                            y: { ticks: { font: { size: ganttTickFont, weight: '600' }, color: '#1e293b', padding: currentDevice === 'phone' ? 6 : 16 }, grid: { display: false }, border: { display: false } }
+                            y: { ticks: { autoSkip: false, font: { size: ganttTickFont, weight: '600' }, color: '#1e293b', padding: currentDevice === 'phone' ? 6 : 16 }, grid: { display: false }, border: { display: false },
+                                 // leave room on the left for the "NEW / NUEVO" pill drawn next to a new project's name
+                                 afterFit: (scale) => { if (ganttRows.some(r => r.__isNew)) { try { scale.ctx.save(); scale.ctx.font = GANTT_NEW_FONT; scale.width += scale.ctx.measureText(t('newBadge')).width + 18; scale.ctx.restore(); } catch (e) { scale.width += 52; } } } }
                         }
                     },
                     plugins: isProgressView
-                        ? [makeGanttGridPlugin(ganttRows, true), makeGanttBarFillPlugin(ganttRows, true), makeGanttAvatarPlugin(ganttRows)]
-                        : [makeGanttGridPlugin(ganttRows, false), makeGanttBarFillPlugin(ganttRows, false), makeGanttAvatarPlugin(ganttRows), todayLinePlugin]
+                        ? [makeGanttGridPlugin(ganttRows, true), makeGanttBarFillPlugin(ganttRows, true), makeGanttAvatarPlugin(ganttRows), makeGanttNewBadgePlugin(ganttRows)]
+                        : [makeGanttGridPlugin(ganttRows, false), makeGanttBarFillPlugin(ganttRows, false), makeGanttAvatarPlugin(ganttRows), todayLinePlugin, makeGanttNewBadgePlugin(ganttRows)]
                 });
 
                 const totalNormal = currentProjects.filter(p => !p.is_special).length || 1;
@@ -3813,10 +4175,11 @@
                         : [makeBarTopLabelPlugin('')]
                 });
 
-                let delayedLabels = [], delayDaysData = [], stuckStepsText = [], stuckPeopleText = [];
+                let delayedLabels = [], delayedFullNames = [], delayDaysData = [], stuckStepsText = [], stuckPeopleText = [];
                 currentProjects.forEach(p => {
                     if(!p.is_special && p.status_curr === "retrasado") {
                         delayedLabels.push(p.project.length > 20 ? p.project.substring(0,20) + "…" : p.project);
+                        delayedFullNames.push(p.project);
                         let maxDelay = 0; let step = "Construction";
                         const milestones = [{ key: 'po', label: 'PO' }, { key: 'construction', label: 'Construction' }, { key: 'ho', label: 'Handover' }];
                         milestones.forEach(m => {
@@ -3850,7 +4213,7 @@
                         layout: { padding: { right: 34 } },
                         plugins: {
                             legend: { display: false },
-                            tooltip: { callbacks: { afterLabel: (ctx) => [stuckStepsText[ctx.dataIndex], stuckPeopleText[ctx.dataIndex]].filter(Boolean) } }
+                            tooltip: { callbacks: { title: (items) => (items && items.length ? (delayedFullNames[items[0].dataIndex] || items[0].label) : ''), afterLabel: (ctx) => [stuckStepsText[ctx.dataIndex], stuckPeopleText[ctx.dataIndex]].filter(Boolean) } }
                         },
                         scales: {
                             x: { title: { display: true, text: t('daysDelayed'), font: { size: 11, weight: '600' }, color: '#64748b' }, ticks: { font: { size: 11 } }, grid: { color: '#f1f5f9' } },
@@ -4009,7 +4372,8 @@
         function addNewRow() {
             currentProjects.push({
                 "category": "KAIZEN", "project": "New Engineering Project", "pic_main": "ENGINEER", "pic_b1": "", "pic_b2": "",
-                "po_p": "01/06/26", "po_r": "", "construction_p": "10/06/26", "construction_r": "", "trial_p": "", "trial_r": "", "eval_p": "", "eval_r": "", "appr_p": "", "appr_r": "", "ho_p": "30/07/26", "ho_r": "", "status_last": "vacio", "status_curr": "vacio"
+                "po_p": "01/06/26", "po_r": "", "construction_p": "10/06/26", "construction_r": "", "trial_p": "", "trial_r": "", "eval_p": "", "eval_r": "", "appr_p": "", "appr_r": "", "ho_p": "30/07/26", "ho_r": "", "status_last": "vacio", "status_curr": "vacio",
+                "created_at": new Date().toISOString()
             });
             renderTable(); buildAllCharts(false); persistChanges();
         }
@@ -4208,7 +4572,7 @@
                 return;
             }
 
-            if (isCreate) currentProjects.push(target);
+            if (isCreate) { target.created_at = new Date().toISOString(); currentProjects.push(target); } // drives the "NEW / NUEVO" badge for one month
 
             closeProjectModal();
             renderTable();
@@ -4257,27 +4621,43 @@
             mono:   { proceso: '#475569', cumplido: '#94a3b8', retrasado: '#0f172a', vacio: '#cbd5e1' }
         };
         const CT_SVG = (inner) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" stroke="currentColor" stroke-width="0" aria-hidden="true">${inner}</svg>`;
+        // v5: the full Power BI visual catalogue (same 3 rows as Power BI) + the 3 extra types the board already had.
         const CHART_TYPE_DEFS = {
-            bar:      { k: 'ctBar', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="3.5" y="11" width="4.5" height="9" rx="1"/><rect x="9.8" y="4" width="4.5" height="16" rx="1"/><rect x="16" y="8" width="4.5" height="12" rx="1"/>') },
-            hbar:     { k: 'ctHBar', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="4" y="3.5" width="10" height="4.5" rx="1"/><rect x="4" y="9.8" width="16" height="4.5" rx="1"/><rect x="4" y="16" width="12" height="4.5" rx="1"/>') },
-            stacked:  { k: 'ctStacked', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="4" y="12" width="6" height="8" rx="1"/><rect x="4" y="5" width="6" height="6" rx="1" opacity=".45"/><rect x="13" y="8" width="6" height="12" rx="1"/><rect x="13" y="3" width="6" height="4" rx="1" opacity=".45"/>') },
-            line:     { k: 'ctLine', fam: 'cart', js: 'line', icon: CT_SVG('<polyline points="3,18 9,10 14,14 21,5" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="10" r="1.8"/><circle cx="14" cy="14" r="1.8"/><circle cx="21" cy="5" r="1.8"/>') },
-            area:     { k: 'ctArea', fam: 'cart', js: 'line', icon: CT_SVG('<path d="M3 20V17L9 10L14 14L21 5V20Z" opacity=".3"/><polyline points="3,17 9,10 14,14 21,5" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>') },
-            stepped:  { k: 'ctStepped', fam: 'cart', js: 'line', icon: CT_SVG('<polyline points="3,19 8,19 8,13 13,13 13,7 21,7" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>') },
-            doughnut: { k: 'ctDoughnut', fam: 'radial', js: 'doughnut', icon: CT_SVG('<path d="M12 3A9 9 0 1 1 3.9 8" fill="none" stroke-width="4.5"/><path d="M3.3 6.5A9 9 0 0 1 10 3.1" fill="none" stroke-width="4.5" opacity=".4"/>') },
-            pie:      { k: 'ctPie', fam: 'radial', js: 'pie', icon: CT_SVG('<path d="M12 12V3A9 9 0 1 1 4 16.2Z"/><path d="M12 12 4 16.2A9 9 0 0 1 12 3Z" opacity=".4"/>') },
-            polar:    { k: 'ctPolar', fam: 'radial', js: 'polarArea', icon: CT_SVG('<path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12Z"/><path d="M12 12H18A6 6 0 0 1 12 18Z" opacity=".6"/><path d="M12 12V17A5 5 0 0 1 7 12Z" opacity=".4"/><path d="M12 12H5.5A6.5 6.5 0 0 1 12 5.5Z" opacity=".8"/>') },
-            radar:    { k: 'ctRadar', fam: 'radar', js: 'radar', icon: CT_SVG('<polygon points="12,3 20.5,9.2 17.3,19.5 6.7,19.5 3.5,9.2" fill="none" stroke-width="1.6"/><polygon points="12,8 16.3,11.1 14.7,16.3 9.3,16.3 7.7,11.1" opacity=".45"/>') }
+            // Row 1 - bar & column charts
+            hstacked:    { k: 'ctHStacked', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="3" y="4" width="8" height="4.4" rx="1"/><rect x="11.4" y="4" width="5.5" height="4.4" rx="1" opacity=".45"/><rect x="3" y="10" width="11" height="4.4" rx="1"/><rect x="14.4" y="10" width="6.5" height="4.4" rx="1" opacity=".45"/><rect x="3" y="16" width="5.5" height="4.4" rx="1"/><rect x="8.9" y="16" width="5" height="4.4" rx="1" opacity=".45"/>') },
+            stacked:     { k: 'ctStacked', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="4" y="12" width="6" height="8" rx="1"/><rect x="4" y="5" width="6" height="6" rx="1" opacity=".45"/><rect x="13" y="8" width="6" height="12" rx="1"/><rect x="13" y="3" width="6" height="4" rx="1" opacity=".45"/>') },
+            hbar:        { k: 'ctHBar', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="4" y="3.5" width="10" height="4.5" rx="1"/><rect x="4" y="9.8" width="16" height="4.5" rx="1"/><rect x="4" y="16" width="12" height="4.5" rx="1"/>') },
+            bar:         { k: 'ctBar', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="3.5" y="11" width="4.5" height="9" rx="1"/><rect x="9.8" y="4" width="4.5" height="16" rx="1"/><rect x="16" y="8" width="4.5" height="12" rx="1"/>') },
+            hstacked100: { k: 'ctHStacked100', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="3" y="4" width="10" height="4.4" rx="1"/><rect x="13.4" y="4" width="7.6" height="4.4" rx="1" opacity=".45"/><rect x="3" y="10" width="6" height="4.4" rx="1"/><rect x="9.4" y="10" width="11.6" height="4.4" rx="1" opacity=".45"/><rect x="3" y="16" width="13" height="4.4" rx="1"/><rect x="16.4" y="16" width="4.6" height="4.4" rx="1" opacity=".45"/>') },
+            stacked100:  { k: 'ctStacked100', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="4" y="11" width="4.4" height="10" rx="1"/><rect x="4" y="3" width="4.4" height="7.6" rx="1" opacity=".45"/><rect x="10" y="7" width="4.4" height="14" rx="1"/><rect x="10" y="3" width="4.4" height="3.6" rx="1" opacity=".45"/><rect x="16" y="14" width="4.4" height="7" rx="1"/><rect x="16" y="3" width="4.4" height="10.6" rx="1" opacity=".45"/>') },
+            // Row 2 - line, area & combo charts
+            line:        { k: 'ctLine', fam: 'cart', js: 'line', icon: CT_SVG('<polyline points="3,18 9,10 14,14 21,5" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="10" r="1.8"/><circle cx="14" cy="14" r="1.8"/><circle cx="21" cy="5" r="1.8"/>') },
+            area:        { k: 'ctArea', fam: 'cart', js: 'line', icon: CT_SVG('<path d="M3 20V17L9 10L14 14L21 5V20Z" opacity=".3"/><polyline points="3,17 9,10 14,14 21,5" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>') },
+            areaStacked: { k: 'ctAreaStacked', fam: 'cart', js: 'line', icon: CT_SVG('<path d="M3 20V12L9 8L14 10L21 5V20Z" opacity=".35"/><path d="M3 20V16L9 13L14 15L21 11V20Z"/>') },
+            area100:     { k: 'ctArea100', fam: 'cart', js: 'line', icon: CT_SVG('<rect x="3" y="4" width="18" height="16" rx="1.5" opacity=".28"/><path d="M3 20V13L9 9L14 12L21 7V20Z"/>') },
+            comboStacked:   { k: 'ctComboStacked', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="4" y="13" width="4.2" height="7" rx=".8"/><rect x="4" y="9.5" width="4.2" height="3" rx=".8" opacity=".45"/><rect x="10" y="11" width="4.2" height="9" rx=".8"/><rect x="10" y="7.5" width="4.2" height="3" rx=".8" opacity=".45"/><rect x="16" y="14" width="4.2" height="6" rx=".8"/><rect x="16" y="11" width="4.2" height="2.6" rx=".8" opacity=".45"/><polyline points="3,7 9,4.5 15,6 21,3" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>') },
+            comboClustered: { k: 'ctComboClustered', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="3.5" y="12" width="2.6" height="8" rx=".6"/><rect x="6.4" y="15" width="2.6" height="5" rx=".6" opacity=".5"/><rect x="10.5" y="10" width="2.6" height="10" rx=".6"/><rect x="13.4" y="13" width="2.6" height="7" rx=".6" opacity=".5"/><rect x="17.5" y="14" width="2.6" height="6" rx=".6"/><rect x="20.2" y="11" width="2.2" height="9" rx=".6" opacity=".5"/><polyline points="3,7 9,5 15,7.5 21,3.5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>') },
+            // Row 3 - flow, proportion & scatter
+            ribbon:      { k: 'ctRibbon', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="3" y="9" width="3.6" height="11" rx=".6"/><rect x="10.2" y="5" width="3.6" height="15" rx=".6"/><rect x="17.4" y="11" width="3.6" height="9" rx=".6"/><path d="M6.6 9C8.4 9 8.4 5 10.2 5V11C8.4 11 8.4 14 6.6 14Z" opacity=".4"/><path d="M13.8 5C15.6 5 15.6 11 17.4 11V15C15.6 15 15.6 11 13.8 11Z" opacity=".4"/>') },
+            waterfall:   { k: 'ctWaterfall', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="3" y="11" width="3.6" height="9" rx=".6"/><rect x="7.8" y="6" width="3.6" height="5" rx=".6" opacity=".7"/><rect x="12.6" y="6" width="3.6" height="4" rx=".6" opacity=".45"/><rect x="17.4" y="10" width="3.6" height="10" rx=".6"/>') },
+            funnel:      { k: 'ctFunnel', fam: 'cart', js: 'bar', icon: CT_SVG('<rect x="3" y="3.5" width="18" height="3.6" rx="1"/><rect x="5.5" y="8.3" width="13" height="3.6" rx="1" opacity=".8"/><rect x="8" y="13.1" width="8" height="3.6" rx="1" opacity=".62"/><rect x="10" y="17.9" width="4" height="3" rx="1" opacity=".45"/>') },
+            scatter:     { k: 'ctScatter', fam: 'xy', js: 'scatter', icon: CT_SVG('<path d="M3 3V21H21" fill="none" stroke-width="1.5"/><circle cx="7" cy="16" r="2"/><circle cx="11" cy="10" r="2.6" opacity=".6"/><circle cx="15.5" cy="13.5" r="1.8"/><circle cx="18.5" cy="6.5" r="2.4" opacity=".75"/>') },
+            pie:         { k: 'ctPie', fam: 'radial', js: 'pie', icon: CT_SVG('<path d="M12 12V3A9 9 0 1 1 4 16.2Z"/><path d="M12 12 4 16.2A9 9 0 0 1 12 3Z" opacity=".4"/>') },
+            doughnut:    { k: 'ctDoughnut', fam: 'radial', js: 'doughnut', icon: CT_SVG('<path d="M12 3A9 9 0 1 1 3.9 8" fill="none" stroke-width="4.5"/><path d="M3.3 6.5A9 9 0 0 1 10 3.1" fill="none" stroke-width="4.5" opacity=".4"/>') },
+            // Extras the board already had
+            stepped:     { k: 'ctStepped', fam: 'cart', js: 'line', icon: CT_SVG('<polyline points="3,19 8,19 8,13 13,13 13,7 21,7" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>') },
+            polar:       { k: 'ctPolar', fam: 'radial', js: 'polarArea', icon: CT_SVG('<path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12Z"/><path d="M12 12H18A6 6 0 0 1 12 18Z" opacity=".6"/><path d="M12 12V17A5 5 0 0 1 7 12Z" opacity=".4"/><path d="M12 12H5.5A6.5 6.5 0 0 1 12 5.5Z" opacity=".8"/>') },
+            radar:       { k: 'ctRadar', fam: 'radar', js: 'radar', icon: CT_SVG('<polygon points="12,3 20.5,9.2 17.3,19.5 6.7,19.5 3.5,9.2" fill="none" stroke-width="1.6"/><polygon points="12,8 16.3,11.1 14.7,16.3 9.3,16.3 7.7,11.1" opacity=".45"/>') }
         };
-        const CHART_ALLOWED = {
-            chart2: ['line', 'area', 'stepped', 'bar', 'hbar', 'stacked', 'radar'],
-            chart3: ['doughnut', 'pie', 'polar', 'bar', 'hbar', 'line', 'area', 'stepped', 'radar'],
-            chart4: ['hbar', 'bar', 'line', 'area', 'stepped', 'doughnut', 'pie', 'polar', 'radar'],
-            chart5: ['bar', 'hbar', 'doughnut', 'pie', 'polar', 'line', 'area', 'stepped', 'radar'],
-            chart6: ['bar', 'hbar', 'doughnut', 'pie', 'polar', 'line', 'area', 'stepped', 'radar'],
-            chart7: ['bar', 'hbar', 'line', 'area', 'stepped', 'radar', 'doughnut', 'pie', 'polar'],
-            chart8: ['bar', 'hbar', 'line', 'area', 'stepped', 'radar', 'doughnut', 'pie', 'polar']
-        };
+        const CHART_TYPE_GROUPS = [
+            ['ctGroupBars',  ['hstacked', 'stacked', 'hbar', 'bar', 'hstacked100', 'stacked100']],
+            ['ctGroupLines', ['line', 'area', 'areaStacked', 'area100', 'comboStacked', 'comboClustered']],
+            ['ctGroupFlow',  ['ribbon', 'waterfall', 'funnel', 'scatter', 'pie', 'doughnut']],
+            ['ctGroupOther', ['stepped', 'polar', 'radar']]
+        ];
+        const ALL_CHART_TYPES = CHART_TYPE_GROUPS.reduce((a, g) => a.concat(g[1]), []);
+        // Every chart (2-8 and custom sections) can now be switched to any of the 21 types.
+        const CHART_ALLOWED = { chart2: ALL_CHART_TYPES, chart3: ALL_CHART_TYPES, chart4: ALL_CHART_TYPES, chart5: ALL_CHART_TYPES, chart6: ALL_CHART_TYPES, chart7: ALL_CHART_TYPES, chart8: ALL_CHART_TYPES };
         const CHART_DEFAULT_TYPE = { chart2: 'line', chart3: 'doughnut', chart4: 'hbar', chart5: 'bar', chart6: 'bar', chart7: 'bar', chart8: 'bar' };
         const CHART_SECTION_ID = { chart1: 'sec-gantt', chart2: 'sec-scurve', chart3: 'sec-status', chart4: 'sec-delays', chart5: 'sec-jobs', chart6: 'sec-requests', chart7: 'sec-power', chart8: 'sec-crane' };
         const CHART_STYLE_BASE = { labels: true, grid: true, legend: 'auto', gradient: false, radius: 5, thick: 60, line: 3, point: 4, smooth: true, fill: 18, border: 2, cutout: 62, font: 'md', height: 'md', palette: 'default', vary: null, photos: true };
@@ -4360,7 +4740,10 @@
         }
 
         // ---- generic data-label plugin (all chart types) ----
-        function makeStudioLabelsPlugin(st, meta, type, fam, fs) {
+        // v5: datasets can carry _raw (value to print, e.g. a waterfall step or a 100% share's real number),
+        // _fmt(value, index) (custom text) and _lbl ('top' | 'end' | 'center' | 'name' | 'none').
+        function makeStudioLabelsPlugin(st, meta, type, fam, fs, horizontal) {
+            const r1 = v => Math.round((+v) * 10) / 10;
             return {
                 id: 'studioLabels',
                 afterDatasetsDraw(chart) {
@@ -4369,31 +4752,40 @@
                         const ctx = chart.ctx; ctx.save();
                         ctx.font = `700 ${fs + 1}px 'Inter', 'Segoe UI', sans-serif`;
                         chart.data.datasets.forEach((ds, di) => {
-                            if (!chart.isDatasetVisible(di)) return;
+                            if (!chart.isDatasetVisible(di) || ds._lbl === 'none') return;
                             const m = chart.getDatasetMeta(di);
                             const total = fam === 'radial' ? ds.data.reduce((a, b) => a + (+b || 0), 0) : 0;
                             m.data.forEach((el, i) => {
                                 const v = ds.data[i]; if (v === null || v === undefined || el.skip) return;
-                                let txt = `${v}${meta.labelSuffix || ''}`, x = el.x, y = el.y;
+                                const raw = ds._raw ? ds._raw[i] : v;
+                                if (raw === null || raw === undefined || (typeof raw === 'object' && ds._lbl !== 'name')) return;
                                 ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#0f172a';
                                 if (fam === 'radial') {
                                     const pct = total ? Math.round((v / total) * 100) : 0;
                                     if (type !== 'polar' && pct <= 0) return;
                                     if (!(+v > 0)) return;
-                                    txt = meta.rawRadial ? `${v}${meta.labelSuffix || ''}` : `${pct}%`;
+                                    const txt = meta.rawRadial ? `${v}${meta.labelSuffix || ''}` : `${pct}%`;
                                     const pt = el.getCenterPoint ? el.getCenterPoint() : { x: el.x, y: el.y };
                                     ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(15,23,42,0.55)'; ctx.fillStyle = '#fff';
                                     ctx.strokeText(txt, pt.x, pt.y); ctx.fillText(txt, pt.x, pt.y); return;
                                 }
-                                if (type === 'hbar') { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; x = el.x + 6; }
-                                else if (type === 'stacked') {
-                                    const pt = el.getCenterPoint ? el.getCenterPoint() : { x: el.x, y: el.y };
-                                    if (Math.abs(el.height) < 16) return;
-                                    ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; x = pt.x; y = pt.y;
+                                const txt = ds._lbl === 'name' ? String((ds._names || [])[i] || '') : (ds._fmt ? ds._fmt(raw, i) : `${r1(raw)}${meta.labelSuffix || ''}`);
+                                if (!txt) return;
+                                const isLineEl = m.type === 'line' || m.type === 'radar' || ds.type === 'line';
+                                const mode = ds._lbl || (isLineEl ? 'top' : (horizontal ? 'end' : 'top'));
+                                if (mode === 'name') { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#334155'; ctx.fillText(txt, el.x + (el.options && el.options.radius ? el.options.radius : 5) + 5, el.y); return; }
+                                if (isLineEl) { ctx.fillText(txt, el.x, el.y - 9); return; }
+                                const p = el.getProps ? el.getProps(['x', 'y', 'base', 'width', 'height']) : el;
+                                const tw = ctx.measureText(txt).width;
+                                if (mode === 'center') {
+                                    const size = horizontal ? Math.abs(p.x - p.base) : Math.abs(p.base - p.y);
+                                    const cx = horizontal ? (p.x + p.base) / 2 : p.x, cy = horizontal ? p.y : (p.y + p.base) / 2;
+                                    if (size >= (horizontal ? tw + 8 : 15)) { ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(15,23,42,0.35)'; ctx.strokeText(txt, cx, cy); ctx.fillText(txt, cx, cy); return; }
+                                    if (type === 'funnel') { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, Math.max(p.x, p.base) + 6, p.y); }
+                                    return; // too small to print inside a stacked segment
                                 }
-                                else if (type === 'bar') { y = el.y - 6; }
-                                else { y = el.y - 9; }
-                                ctx.fillText(txt, x, y);
+                                if (horizontal) { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, Math.max(p.x, p.base) + 6, p.y); }
+                                else { ctx.fillText(txt, p.x, Math.min(p.y, p.base) - 6); }
                             });
                         });
                         ctx.restore();
@@ -4401,13 +4793,57 @@
                 }
             };
         }
+        // Ribbon chart: the flows between the same series' segments in neighbouring columns.
+        function makeRibbonPlugin(info) {
+            return {
+                id: 'ribbonFlows',
+                beforeDatasetsDraw(chart) {
+                    try {
+                        const ctx = chart.ctx, nCat = chart.data.labels.length;
+                        const metas = chart.data.datasets.map((_, d) => chart.getDatasetMeta(d));
+                        ctx.save();
+                        info.colors.forEach((col, s) => {
+                            if (info.hidden && info.hidden[s]) return;
+                            ctx.fillStyle = toRgba(col, 0.3);
+                            for (let i = 0; i < nCat - 1; i++) {
+                                const ra = info.rankOf[i][s], rb = info.rankOf[i + 1][s];
+                                const a = metas[ra] && metas[ra].data[i], b = metas[rb] && metas[rb].data[i + 1];
+                                if (!a || !b) continue;
+                                const pa = a.getProps(['x', 'y', 'base', 'width']), pb = b.getProps(['x', 'y', 'base', 'width']);
+                                const at = Math.min(pa.y, pa.base), ab = Math.max(pa.y, pa.base), bt = Math.min(pb.y, pb.base), bb = Math.max(pb.y, pb.base);
+                                if (ab - at < 0.5 && bb - bt < 0.5) continue;
+                                const ax = pa.x + pa.width / 2, bx = pb.x - pb.width / 2, mx = (ax + bx) / 2;
+                                ctx.beginPath(); ctx.moveTo(ax, at); ctx.bezierCurveTo(mx, at, mx, bt, bx, bt); ctx.lineTo(bx, bb); ctx.bezierCurveTo(mx, bb, mx, ab, ax, ab); ctx.closePath(); ctx.fill();
+                            }
+                        });
+                        ctx.restore();
+                    } catch (e) {}
+                }
+            };
+        }
+        // Waterfall: dashed connectors from the end of each step to the start of the next one.
+        const waterfallLinesPlugin = {
+            id: 'wfLines',
+            afterDatasetsDraw(chart) {
+                try {
+                    const m = chart.getDatasetMeta(0), ds = chart.data.datasets[0], ys = chart.scales.y, ctx = chart.ctx;
+                    ctx.save(); ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+                    for (let i = 0; i < m.data.length - 1; i++) {
+                        const a = m.data[i].getProps(['x', 'width']), b = m.data[i + 1].getProps(['x', 'width']);
+                        const y = Math.round(ys.getPixelForValue(ds.data[i][1])) + 0.5;
+                        ctx.beginPath(); ctx.moveTo(a.x + a.width / 2, y); ctx.lineTo(b.x - b.width / 2, y); ctx.stroke();
+                    }
+                    ctx.restore();
+                } catch (e) {}
+            }
+        };
         const CHART_STUDIO_LAST = {}; // per chart: names + effective colours, so the drawer can show them
 
         function chartMeta(key) {
             if (isCustomKey(key)) { const c = csById(key); const u = (c && c.unit) || ''; return { labelSuffix: u, tickSuffix: u }; }
             const pct = { labelSuffix: '%', tickSuffix: '%', max: 100 };
             return ({
-                chart2: Object.assign({}, pct),
+                chart2: Object.assign({ cumulative: true, primary: 1, noBubble: true }, pct),
                 chart3: { center: true },
                 chart4: { labelSuffix: 'd', valueTitle: t('daysDelayed') },
                 chart7: Object.assign({ valueTitle: t('progressPercentage'), catTitle: t('countermeasures'), rawRadial: true }, pct),
@@ -4424,14 +4860,29 @@
         }
 
         // Re-shapes the config the original code built into the viewer's chosen type + style.
+        // v5: implements every Power BI visual type (see CHART_TYPE_GROUPS). Single-series charts get a
+        // sensible reading of the multi-series types: stacked / 100% stacked -> one bar split by category,
+        // line+column combos -> columns + cumulative % (Pareto) line, 100% stacked area -> cumulative %.
         function styleCfg(key, cfg) {
             try {
                 const st = getChartStyle(key), type = st.type, def = CHART_TYPE_DEFS[type], fam = def.fam, meta = chartMeta(key);
-                const labels = cfg.data.labels, src = cfg.data.datasets, multi = src.length > 1;
+                const labels = cfg.data.labels.slice(), src = cfg.data.datasets, multi = src.length > 1;
                 const origArray = !multi && Array.isArray(src[0].backgroundColor);
-                const origColor = i => multi ? toHex(src[i].borderColor || src[i].backgroundColor) : toHex(origArray ? src[0].backgroundColor[i] : src[0].backgroundColor);
+                const origColor = i => {
+                    if (multi) { const d = src[Math.min(i, src.length - 1)]; return toHex(d.borderColor || d.backgroundColor); }
+                    const bg = src[0].backgroundColor; return toHex(origArray ? bg[i % bg.length] : bg);
+                };
+                const num = v => { const n = +v; return isFinite(n) ? n : 0; };
+                const r1 = v => Math.round((+v) * 10) / 10;
+                const H = ['hbar', 'hstacked', 'hstacked100', 'funnel'].includes(type);           // horizontal bars
+                const isStackBar = ['stacked', 'hstacked', 'stacked100', 'hstacked100'].includes(type);
+                const is100 = ['stacked100', 'hstacked100', 'area100'].includes(type);
+                const transpose = !multi && isStackBar;                                          // 1 series -> one bar split by category
+                const isCombo = type === 'comboStacked' || type === 'comboClustered';
+                const isLineType = ['line', 'area', 'stepped'].includes(type);
+                const forcePer = fam === 'radial' || transpose || type === 'funnel' || type === 'scatter';
                 const vary = st.vary === null ? origArray : !!st.vary;
-                const perPoint = !multi && (fam === 'radial' || (fam === 'cart' && vary));
+                const perPoint = !multi && (forcePer || (fam === 'cart' && vary && type !== 'waterfall' && !['areaStacked', 'area100'].includes(type)));
                 const pal = CHART_PALETTES[st.palette] || null;
                 const colorOf = (i) => {
                     if (st.colors && st.colors[i]) return st.colors[i];
@@ -4439,80 +4890,237 @@
                     if (perPoint && !origArray) return DEFAULT_CAT[i % DEFAULT_CAT.length];
                     return origColor(perPoint ? i : Math.min(i, src.length - 1));
                 };
-                const items = perPoint ? labels.map((l, i) => ({ name: String(l), color: toHex(colorOf(i)), k: i })) : src.map((d, i) => ({ name: String(d.label || (t('studioSeries') + ' ' + (i + 1))), color: toHex(colorOf(i)), k: i }));
-                CHART_STUDIO_LAST[key] = { items, multi, perPoint, canVary: !multi && fam !== 'radial' };
-
-                const isBarType = ['bar', 'hbar', 'stacked'].includes(type), isLineType = ['line', 'area', 'stepped'].includes(type);
-                const horizontal = type === 'hbar', stacked = type === 'stacked';
+                const semColor = (k, dflt) => (st.colors && st.colors[k]) || dflt;
+                const prim = src[(meta.primary !== undefined && src[meta.primary]) ? meta.primary : 0];
                 const fs = { sm: 10, md: 11.5, lg: 13.5 }[st.font] || 11.5;
-                let datasets;
+                const sfx = meta.labelSuffix || '';
+                let valueMax = meta.max, valueSuffix = meta.tickSuffix || '', valueTitle = meta.valueTitle;
+                let outLabels = labels, chartType = def.js, datasets, extraScales = null, stackedAxes = false;
+                let items = null, legendOverride = null, funnelHalf = 0, scatterInfo = null;
+                const tipCb = {}, extraPlugins = [];
+
+                const grad = (col) => (c) => { const a = c.chart.chartArea; if (!a) return col; const g = H ? c.chart.ctx.createLinearGradient(a.left, 0, a.right, 0) : c.chart.ctx.createLinearGradient(0, a.bottom, 0, a.top); g.addColorStop(0, toRgba(col, 0.35)); g.addColorStop(1, col); return g; };
+                const barDs = (label, data, colors, extra) => {
+                    const arr = Array.isArray(colors);
+                    return Object.assign({
+                        label, data,
+                        backgroundColor: arr ? (st.gradient ? (c) => grad(colors[c.dataIndex % colors.length])(c) : colors) : (st.gradient ? grad(colors) : colors),
+                        borderColor: arr ? colors.map(c => shade(c, -18)) : shade(colors, -18),
+                        borderWidth: st.gradient ? 0 : 1, borderRadius: st.radius, borderSkipped: false,
+                        barPercentage: st.thick / 100, categoryPercentage: multi && !isStackBar ? 0.8 : 0.88, maxBarThickness: 96
+                    }, extra || {});
+                };
+                const lineDs = (label, data, c, extra) => Object.assign({
+                    label, data, borderColor: c, backgroundColor: toRgba(c, 0), fill: false, tension: st.smooth ? 0.35 : 0,
+                    borderWidth: st.line, pointRadius: st.point, pointHoverRadius: st.point + 2, pointBackgroundColor: c, pointBorderColor: '#ffffff', pointBorderWidth: 2
+                }, extra || {});
+                const shareOf = (vals) => { const tot = vals.reduce((a, b) => a + Math.abs(b), 0); return vals.map(v => tot ? r1(Math.abs(v) / tot * 100) : 0); };
+                const colShare = (j) => { const tot = src.reduce((a, d) => a + Math.abs(num(d.data[j])), 0); return (v) => tot ? r1(Math.abs(v) / tot * 100) : 0; };
+
                 if (fam === 'radial') {
                     const cols = labels.map((_, i) => colorOf(i));
                     datasets = [{ label: src[0].label, data: src[0].data, backgroundColor: type === 'polar' ? cols.map(c => toRgba(c, 0.8)) : cols, borderColor: '#ffffff', borderWidth: st.border, hoverOffset: 8 }];
                 } else if (fam === 'radar') {
                     datasets = src.map((d, i) => { const c = colorOf(perPoint ? 0 : i); return { label: d.label, data: d.data, borderColor: c, backgroundColor: toRgba(c, Math.min(0.6, st.fill / 100 + 0.12)), borderWidth: st.line, pointBackgroundColor: '#fff', pointBorderColor: c, pointRadius: Math.max(2, st.point), borderDash: d.borderDash || [], fill: true }; });
+                } else if (type === 'scatter') {
+                    // 2 series -> X vs Y (e.g. Planned vs Actual), 3 series -> bubble (size = 3rd). 1 series -> value per item.
+                    const bubble = multi && src.length >= 3 && !meta.noBubble;
+                    const pts = labels.map((_, i) => multi ? { x: num(src[0].data[i]), y: num(src[1].data[i]), r: bubble ? Math.abs(num(src[2].data[i])) : 0 } : { x: i + 1, y: num(src[0].data[i]) });
+                    if (bubble) { const mx = Math.max(1, ...pts.map(p => p.r)); pts.forEach(p => { p._r = p.r; p.r = 5 + 17 * p.r / mx; }); }
+                    chartType = bubble ? 'bubble' : 'scatter';
+                    const cols = labels.map((_, i) => colorOf(i));
+                    datasets = [{ label: multi ? `${src[1].label} vs ${src[0].label}` : (src[0].label || ''), data: pts.map(p => bubble ? { x: p.x, y: p.y, r: p.r } : { x: p.x, y: p.y }),
+                        backgroundColor: cols.map(c => toRgba(c, bubble ? 0.55 : 0.85)), borderColor: cols.map(c => shade(c, -20)), borderWidth: 1.5,
+                        pointRadius: Math.max(4, st.point + 2), pointHoverRadius: Math.max(6, st.point + 4), _names: labels.map(String), _lbl: 'name' }];
+                    scatterInfo = { multi, bubble };
+                    tipCb.title = (its) => its.length ? String(labels[its[0].dataIndex]) : '';
+                    tipCb.label = (c) => multi
+                        ? `${src[0].label}: ${r1(c.raw.x)}${sfx} · ${src[1].label}: ${r1(c.raw.y)}${sfx}` + (bubble ? ` · ${src[2].label}: ${r1(pts[c.dataIndex]._r)}` : '')
+                        : `${r1(c.raw.y)}${sfx}`;
+                } else if (type === 'waterfall') {
+                    let vals = labels.map((_, i) => num(prim.data[i]));
+                    if (meta.cumulative) vals = vals.map((v, i) => i ? r1(v - num(prim.data[i - 1])) : v);   // cumulative series -> steps
+                    const up = semColor('up', '#16a34a'), down = semColor('down', '#ef4444'), tot = semColor('total', '#2563eb');
+                    let cum = 0; const data = [], raw = [], cols = [];
+                    vals.forEach(v => { data.push([r1(cum), r1(cum + v)]); raw.push(v); cols.push(v >= 0 ? up : down); cum += v; });
+                    data.push([0, r1(cum)]); raw.push(r1(cum)); cols.push(tot);
+                    outLabels = labels.concat([t('wfTotal')]);
+                    datasets = [barDs(prim.label, data, cols, { _raw: raw, _lbl: 'top', categoryPercentage: 0.88, _fmt: (v, i) => (i < raw.length - 1 && v > 0 ? '+' : '') + r1(v) + sfx })];
+                    extraPlugins.push(waterfallLinesPlugin);
+                    valueMax = undefined;
+                    items = [{ name: t('wfUp'), color: up, k: 'up' }, { name: t('wfDown'), color: down, k: 'down' }, { name: t('wfTotal'), color: tot, k: 'total' }];
+                    tipCb.label = (c) => { const i = c.dataIndex, v = raw[i]; return i === raw.length - 1 ? `${t('wfTotal')}: ${r1(v)}${sfx}` : `${v >= 0 ? '+' : ''}${r1(v)}${sfx}  →  ${r1(data[i][1])}${sfx}`; };
+                } else if (type === 'funnel') {
+                    const vals = labels.map((_, i) => Math.abs(num(prim.data[i])));
+                    funnelHalf = Math.max(1, ...vals) / 2;
+                    const cols = labels.map((_, i) => colorOf(i));
+                    const pctOfFirst = (i) => (i && vals[0]) ? ` (${Math.round(vals[i] / vals[0] * 100)}%)` : '';
+                    datasets = [barDs(prim.label, vals.map(v => [-v / 2, v / 2]), cols, { _raw: vals, _lbl: 'center', barPercentage: 0.96, categoryPercentage: 0.94, borderRadius: Math.min(st.radius, 6), _fmt: (v, i) => `${r1(v)}${sfx}${pctOfFirst(i)}` })];
+                    tipCb.label = (c) => `${r1(vals[c.dataIndex])}${sfx}${pctOfFirst(c.dataIndex)}`;
+                } else if (type === 'ribbon') {
+                    stackedAxes = multi;
+                    const info = { colors: [], rankOf: [] };
+                    if (!multi) {
+                        const cols = perPoint ? labels.map((_, i) => colorOf(i)) : colorOf(0);
+                        datasets = [barDs(src[0].label, src[0].data.map(num), cols, { categoryPercentage: 0.55, barPercentage: 0.95 })];
+                        info.colors = [colorOf(0)]; info.rankOf = labels.map(() => [0]);
+                    } else {
+                        // per period, rank the series: the biggest sits on top, ribbons follow each series' rank
+                        const order = labels.map((_, i) => src.map((d, s) => ({ s, v: num(d.data[i]) })).sort((x, y) => x.v - y.v));
+                        datasets = src.map((_, r) => barDs(src[0].label, order.map(o => o[r].v), order.map(o => colorOf(o[r].s)), { stack: 'rb', borderRadius: 2, categoryPercentage: 0.55, barPercentage: 0.95, _series: order.map(o => o[r].s), _label: order.map(o => src[o[r].s].label) }));
+                        info.colors = src.map((_, s) => colorOf(s));
+                        info.rankOf = order.map(o => { const m = []; o.forEach((e, r) => { m[e.s] = r; }); return m; });
+                        legendOverride = { generateLabels: () => src.map((d, s) => ({ text: d.label, fillStyle: colorOf(s), strokeStyle: colorOf(s), lineWidth: 0, pointStyle: 'circle', hidden: false, datasetIndex: undefined })) };
+                        tipCb.label = (c) => `${c.dataset._label[c.dataIndex]}: ${r1(c.raw)}${sfx}`;
+                    }
+                    extraPlugins.push(makeRibbonPlugin(info));
+                } else if (isCombo) {
+                    const stackedC = type === 'comboStacked';
+                    stackedAxes = stackedC;
+                    if (multi) {
+                        // line = first series (e.g. Planned baseline), columns = the rest (e.g. Actual, Last week)
+                        const cols = src.slice(1).map((d, j) => barDs(d.label, d.data.map(num), colorOf(j + 1), Object.assign({ order: 2 }, stackedC ? { stack: 'cols' } : {})));
+                        datasets = [lineDs(src[0].label, src[0].data.map(num), colorOf(0), { type: 'line', order: 0, borderDash: src[0].borderDash || [] })].concat(cols);
+                    } else {
+                        // one series: columns + cumulative % (Pareto) line on a 0-100 % right axis
+                        const vals = src[0].data.map(num), tot = vals.reduce((a, b) => a + b, 0) || 1; let run = 0;
+                        const cum = vals.map(v => r1((run += v) / tot * 100));
+                        const lc = semColor('line', '#0f172a');
+                        datasets = [lineDs(t('ctParetoLine'), cum, lc, { type: 'line', yAxisID: 'y1', order: 0, _fmt: v => r1(v) + '%' }),
+                                    barDs(src[0].label || t('csSeriesDefault'), vals, perPoint ? labels.map((_, i) => colorOf(i)) : colorOf(0), { order: 2 })];
+                        extraScales = { y1: { position: 'right', min: 0, max: 100, grid: { display: false }, border: { display: false }, ticks: { font: { size: fs }, color: '#64748b', callback: v => v + '%' }, title: { display: true, text: t('ctParetoLine'), font: { size: fs, weight: '600' }, color: '#64748b' } } };
+                        items = (perPoint ? labels.map((l, i) => ({ name: String(l), color: toHex(colorOf(i)), k: i })) : [{ name: String(src[0].label || t('csSeriesDefault')), color: toHex(colorOf(0)), k: 0 }]).concat([{ name: t('ctParetoLine'), color: toHex(lc), k: 'line' }]);
+                    }
+                } else if (type === 'areaStacked' || type === 'area100') {
+                    stackedAxes = multi;
+                    let series = src.map(d => d.data.map(num));
+                    if (type === 'area100') {
+                        if (multi) series = series.map(arr => arr.map((v, j) => colShare(j)(v)));
+                        else { const tot = series[0].reduce((a, b) => a + Math.abs(b), 0) || 1; let run = 0; series = [series[0].map(v => r1((run += Math.abs(v)) / tot * 100))]; }
+                        valueMax = 100; valueSuffix = '%'; valueTitle = undefined;
+                    }
+                    datasets = src.map((d, i) => {
+                        const c = colorOf(perPoint ? 0 : i);
+                        return { label: d.label, data: series[i], borderColor: c, backgroundColor: toRgba(c, Math.min(0.75, st.fill / 100 + 0.22)),
+                            fill: multi ? (i === 0 ? 'origin' : '-1') : 'origin', tension: st.smooth ? 0.35 : 0, borderWidth: st.line,
+                            pointRadius: st.point, pointHoverRadius: st.point + 2, pointBackgroundColor: c, pointBorderColor: '#ffffff', pointBorderWidth: 2,
+                            _fmt: type === 'area100' ? (v => r1(v) + '%') : null };
+                    });
+                    if (type === 'area100') tipCb.label = (c) => multi ? `${c.dataset.label}: ${r1(c.raw)}% (${r1(num(src[c.datasetIndex].data[c.dataIndex]))}${sfx})` : `${t('ctParetoLine')}: ${r1(c.raw)}%`;
                 } else if (isLineType) {
                     datasets = src.map((d, i) => {
                         const c = colorOf(perPoint ? 0 : i);
                         return { label: d.label, data: d.data, borderColor: c, backgroundColor: toRgba(c, type === 'area' ? st.fill / 100 : 0), fill: type === 'area', tension: type === 'stepped' ? 0 : (st.smooth ? 0.35 : 0), stepped: type === 'stepped' ? 'middle' : false, borderWidth: st.line, borderDash: d.borderDash || [], pointRadius: st.point, pointHoverRadius: st.point + 2, pointBackgroundColor: perPoint ? labels.map((_, j) => colorOf(j)) : c, pointBorderColor: '#ffffff', pointBorderWidth: 2 };
                     });
+                } else if (isStackBar) {
+                    stackedAxes = true;
+                    if (is100) { valueMax = 100; valueSuffix = '%'; valueTitle = undefined; }
+                    if (transpose) {
+                        const vals = src[0].data.map(num), shares = shareOf(vals);
+                        outLabels = [src[0].label || t('wfTotal')];
+                        datasets = labels.map((l, i) => barDs(String(l), [is100 ? shares[i] : vals[i]], colorOf(i), {
+                            stack: 's', _raw: [vals[i]], _lbl: 'center', borderRadius: 0, categoryPercentage: 0.7, barPercentage: Math.min(0.95, st.thick / 100 + 0.25),
+                            _fmt: is100 ? (() => `${shares[i]}%`) : null }));
+                        tipCb.title = (its) => (its.length > 1 ? String(src[0].label || '') : (its.length ? String(labels[its[0].datasetIndex]) : ''));
+                        tipCb.label = (c) => `${labels[c.datasetIndex]}: ${r1(vals[c.datasetIndex])}${sfx}` + (` (${shares[c.datasetIndex]}%)`);
+                    } else {
+                        datasets = src.map((d, i) => {
+                            const vals = d.data.map(num), data = is100 ? vals.map((v, j) => colShare(j)(v)) : vals;
+                            return barDs(d.label, data, colorOf(i), { stack: 's', borderRadius: 0, _raw: vals, _lbl: 'center', _fmt: is100 ? ((v, j) => `${data[j]}%`) : null });
+                        });
+                        if (is100) tipCb.label = (c) => `${c.dataset.label}: ${r1(c.raw)}% (${r1(c.dataset._raw[c.dataIndex])}${sfx})`;
+                    }
                 } else {
-                    const grad = (col) => (c) => { const a = c.chart.chartArea; if (!a) return col; const g = horizontal ? c.chart.ctx.createLinearGradient(a.left, 0, a.right, 0) : c.chart.ctx.createLinearGradient(0, a.bottom, 0, a.top); g.addColorStop(0, toRgba(col, 0.35)); g.addColorStop(1, col); return g; };
-                    datasets = src.map((d, i) => {
-                        const fillOf = perPoint ? (st.gradient ? (c) => grad(colorOf(c.dataIndex))(c) : labels.map((_, j) => colorOf(j))) : (st.gradient ? grad(colorOf(i)) : colorOf(i));
-                        const bordOf = perPoint ? labels.map((_, j) => shade(colorOf(j), -18)) : shade(colorOf(i), -18);
-                        return { label: d.label, data: d.data, backgroundColor: fillOf, borderColor: bordOf, borderWidth: st.gradient ? 0 : 1, borderRadius: st.radius, borderSkipped: false, barPercentage: st.thick / 100, categoryPercentage: multi && !stacked ? 0.8 : 0.88, maxBarThickness: 96 };
-                    });
+                    // clustered column / bar
+                    datasets = src.map((d, i) => barDs(d.label, d.data, perPoint ? labels.map((_, j) => colorOf(j)) : colorOf(i)));
                 }
 
-                const showLegend = st.legend === 'auto' ? (multi || fam === 'radial') : st.legend !== 'none';
+                if (!items) items = (perPoint && !transpose ? labels.map((l, i) => ({ name: String(l), color: toHex(colorOf(i)), k: i }))
+                    : transpose ? labels.map((l, i) => ({ name: String(l), color: toHex(colorOf(i)), k: i }))
+                    : src.map((d, i) => ({ name: String(d.label || (t('studioSeries') + ' ' + (i + 1))), color: toHex(colorOf(i)), k: i })));
+                CHART_STUDIO_LAST[key] = { items, multi, perPoint, canVary: !multi && fam === 'cart' && !forcePer && type !== 'waterfall' && !['areaStacked', 'area100'].includes(type) };
+
+                const outMulti = type === 'ribbon' ? multi : datasets.length > 1;
+                const showLegend = st.legend === 'auto' ? (outMulti || fam === 'radial') : st.legend !== 'none';
                 const legendPos = st.legend === 'auto' ? (fam === 'radial' ? 'bottom' : 'top') : st.legend;
                 const gridColor = '#e8edf5';
                 const valueAxis = () => Object.assign({
                     beginAtZero: true, border: { display: false }, grid: { display: st.grid, color: gridColor },
-                    ticks: { font: { size: fs }, color: '#64748b', precision: 0, callback: (v) => v + (meta.tickSuffix || '') },
-                    title: meta.valueTitle ? { display: true, text: meta.valueTitle, font: { size: fs, weight: '600' }, color: '#64748b' } : { display: false }
-                }, (meta.max && !stacked) ? { max: meta.max } : {}, stacked ? { stacked: true } : {});
+                    ticks: { font: { size: fs }, color: '#64748b', precision: 0, callback: (v) => v + valueSuffix },
+                    title: valueTitle ? { display: true, text: valueTitle, font: { size: fs, weight: '600' }, color: '#64748b' } : { display: false }
+                }, (valueMax !== undefined && (!stackedAxes || is100)) ? { max: valueMax } : {}, stackedAxes ? { stacked: true } : {});
                 const catAxis = () => Object.assign({
                     border: { display: false }, grid: { display: false },
-                    ticks: Object.assign({ font: { size: fs, weight: '600' }, color: '#0f172a', autoSkip: false, maxRotation: horizontal ? 0 : (labels.length > 6 ? 60 : 0), minRotation: horizontal ? 0 : (labels.length > 6 ? 45 : 0) },
+                    ticks: Object.assign({ font: { size: fs, weight: '600' }, color: '#0f172a', autoSkip: false, maxRotation: H ? 0 : (outLabels.length > 6 ? 60 : 0), minRotation: H ? 0 : (outLabels.length > 6 ? 45 : 0) },
                         // KTMEX V9.19.20: con pocas etiquetas largas (p. ej. las 4 contramedidas) se parten en renglones para que no se empalmen.
-                        (!horizontal && labels.length <= 6) ? {
-                            font: (c) => ({ size: ktmexTamEtiqueta(c.chart, labels.length, fs), weight: '600' }),
-                            callback: function(v) { const lbl = String(this.getLabelForValue(v) ?? ''); const w = ktmexAnchoColumna(this.chart, labels.length), f = ktmexTamEtiqueta(this.chart, labels.length, fs); return ktmexPartirEtiqueta(lbl, Math.max(6, Math.floor((w - 6) / (f * 0.6)))); } } : {}),
-                    title: meta.catTitle ? { display: true, text: meta.catTitle, font: { size: fs, weight: '600' }, color: '#64748b' } : { display: false }
-                }, stacked ? { stacked: true } : {});
+                        (!H && outLabels.length <= 6) ? {
+                            font: (c) => ({ size: ktmexTamEtiqueta(c.chart, outLabels.length, fs), weight: '600' }),
+                            callback: function(v) { const lbl = String(this.getLabelForValue(v) ?? ''); const w = ktmexAnchoColumna(this.chart, outLabels.length), f = ktmexTamEtiqueta(this.chart, outLabels.length, fs); return ktmexPartirEtiqueta(lbl, Math.max(6, Math.floor((w - 6) / (f * 0.6)))); } } : {}),
+                    title: meta.catTitle && !transpose ? { display: true, text: meta.catTitle, font: { size: fs, weight: '600' }, color: '#64748b' } : { display: false }
+                }, stackedAxes ? { stacked: true } : {});
                 let scales = {};
-                if (fam === 'cart') scales = horizontal ? { x: valueAxis(), y: catAxis() } : { x: catAxis(), y: valueAxis() };
-                else if (fam === 'radar') scales = { r: { beginAtZero: true, suggestedMax: meta.max, grid: { display: st.grid, color: gridColor }, angleLines: { display: st.grid, color: gridColor }, ticks: { display: true, backdropColor: 'transparent', font: { size: fs - 1 }, color: '#94a3b8', precision: 0, callback: (v) => v + (meta.tickSuffix || '') }, pointLabels: { font: { size: Math.min(fs, 11), weight: '600' }, color: '#0f172a' } } };
+                if (fam === 'cart') {
+                    scales = H ? { x: valueAxis(), y: catAxis() } : { x: catAxis(), y: valueAxis() };
+                    if (type === 'funnel') scales.x = { display: false, min: -funnelHalf * 1.02, max: funnelHalf * 1.02, grid: { display: false } };
+                    if (extraScales) Object.assign(scales, extraScales);
+                } else if (fam === 'xy') {
+                    const ax = (title, sufx, cats) => ({ type: 'linear', beginAtZero: true, border: { display: false }, grid: { display: st.grid, color: gridColor },
+                        ticks: Object.assign({ font: { size: fs }, color: '#64748b', callback: (v) => cats ? (Number.isInteger(v) && cats[v - 1] !== undefined ? String(cats[v - 1]).slice(0, 14) : '') : (Math.round(v * 10) / 10) + sufx }, cats ? { stepSize: 1, autoSkip: false, maxRotation: 45 } : {}),
+                        title: title ? { display: true, text: title, font: { size: fs, weight: '600' }, color: '#64748b' } : { display: false } });
+                    scales = scatterInfo.multi
+                        ? { x: ax(src[0].label, valueSuffix), y: ax(src[1].label, valueSuffix) }
+                        : { x: Object.assign(ax(meta.catTitle || '', '', labels), { min: 0.5, max: labels.length + 0.5 }), y: Object.assign(ax(valueTitle || src[0].label, valueSuffix), valueMax !== undefined ? { max: valueMax } : {}) };
+                } else if (fam === 'radar') scales = { r: { beginAtZero: true, suggestedMax: meta.max, grid: { display: st.grid, color: gridColor }, angleLines: { display: st.grid, color: gridColor }, ticks: { display: true, backdropColor: 'transparent', font: { size: fs - 1 }, color: '#94a3b8', precision: 0, callback: (v) => v + (meta.tickSuffix || '') }, pointLabels: { font: { size: Math.min(fs, 11), weight: '600' }, color: '#0f172a' } } };
                 else if (type === 'polar') scales = { r: { beginAtZero: true, grid: { display: st.grid, color: gridColor }, ticks: { display: false } } };
 
+                // ---- tooltip: keep the original extra lines (names, comments, stuck stage...), remapped to the
+                // right item for the reshaped types, and render it with the auto-fitting HTML tooltip ----
                 const srcTip = (cfg.options && cfg.options.plugins && cfg.options.plugins.tooltip) || {};
                 const tooltip = Object.assign({}, srcTip);
-                if (srcTip.callbacks && srcTip.callbacks.label) {
-                    tooltip.callbacks = Object.assign({}, srcTip.callbacks, { label: (c) => { const p = c.parsed; const v = typeof p === 'number' ? p : (p.r !== undefined ? p.r : (horizontal ? p.x : p.y)); return `${v}${meta.labelSuffix || ''}`; } });
-                }
-                const interaction = cfg.options && cfg.options.interaction ? Object.assign({}, cfg.options.interaction, { axis: horizontal ? 'y' : 'x' }) : undefined;
+                const srcCb = srcTip.callbacks || {};
+                const mapCtx = (c) => {
+                    if (!c) return c;
+                    let di = c.dataIndex;
+                    if (transpose) di = c.datasetIndex;
+                    if (di >= labels.length) return null; // e.g. the waterfall "Total" bar
+                    return di === c.dataIndex ? c : Object.assign({}, c, { dataIndex: di });
+                };
+                const wrapCb = (fn) => function (arg) {
+                    try {
+                        if (Array.isArray(arg)) { const m = arg.map(mapCtx).filter(Boolean); return m.length ? fn.call(this, m) : ''; }
+                        const m = mapCtx(arg); return m ? fn.call(this, m) : '';
+                    } catch (e) { return ''; }
+                };
+                const callbacks = {};
+                Object.keys(srcCb).forEach(k => { if (typeof srcCb[k] === 'function') callbacks[k] = wrapCb(srcCb[k]); });
+                if (srcCb.label) callbacks.label = (c) => { const p = c.parsed; const v = typeof p === 'number' ? p : (p.r !== undefined ? p.r : (H ? p.x : p.y)); return `${v}${sfx}`; };
+                Object.assign(callbacks, tipCb);
+                tooltip.callbacks = callbacks;
+                if (!tooltip.external) { tooltip.enabled = false; tooltip.external = chartHtmlTooltip; }
+
+                let interaction = cfg.options && cfg.options.interaction ? Object.assign({}, cfg.options.interaction, { axis: H ? 'y' : 'x' }) : undefined;
+                if (fam === 'xy') interaction = { mode: 'nearest', intersect: true };
                 const options = {
                     responsive: true, maintainAspectRatio: false, animation: cfg.options && cfg.options.animation,
-                    layout: { padding: { top: 22, right: horizontal ? 40 : 14, left: 4, bottom: 4 } },
-                    plugins: { legend: { display: showLegend, position: legendPos, align: legendPos === 'top' && multi ? 'end' : 'center', labels: { usePointStyle: true, boxWidth: 9, font: { size: labels.length > 6 && fam === 'radial' ? Math.min(fs, 10) : fs } } }, tooltip },
+                    layout: { padding: { top: 22, right: (H || fam === 'xy') ? 48 : 14, left: 4, bottom: 4 } },
+                    plugins: { legend: { display: showLegend, position: legendPos, align: legendPos === 'top' && outMulti ? 'end' : 'center', labels: Object.assign({ usePointStyle: true, boxWidth: 9, font: { size: labels.length > 6 && fam === 'radial' ? Math.min(fs, 10) : fs } }, legendOverride || {}) }, tooltip },
                     scales
                 };
+                if (legendOverride) options.plugins.legend.onClick = () => {};
                 if (interaction) options.interaction = interaction;
                 if (cfg.options && cfg.options.events) options.events = cfg.options.events;
-                if (horizontal) options.indexAxis = 'y';
+                if (H) options.indexAxis = 'y';
                 if (type === 'doughnut') options.cutout = st.cutout + '%';
                 if (fam === 'radial') options.layout.padding = { top: 8, right: 8, left: 8, bottom: 8 };
 
-                const plugins = [makeStudioLabelsPlugin(st, meta, type, fam, fs)];
+                const plugins = extraPlugins.concat([makeStudioLabelsPlugin(st, meta, type, fam, fs, H)]);
                 if (type === 'doughnut' && meta.center) {
                     const sum = src[0].data.reduce((a, b) => a + (+b || 0), 0);
                     plugins.push(makeCenterTextPlugin(String(sum), t('projectsWord')));
                 }
                 const canvasEl = document.getElementById(({ chart2: 'cumulativeSChartCanvas', chart3: 'statusDistributionChartCanvas', chart4: 'delayAnalysisChartCanvas', chart5: 'jobOrdersPieChartCanvas', chart6: 'ticketsPieChartCanvas', chart7: 'powerBackupChartCanvas', chart8: 'craneBackupChartCanvas' }[key]) || ('cv-' + key));
                 if (canvasEl) applyChartHeight(key, canvasEl);
-                return { type: def.js, data: { labels, datasets }, options, plugins };
+                return { type: chartType, data: { labels: outLabels, datasets }, options, plugins };
             } catch (err) { console.error('Chart style fallback for ' + key, err); return cfg; }
         }
         function StyledChart(key, ctx, cfg) { return new Chart(ctx, styleCfg(key, cfg)); }
@@ -4528,7 +5136,7 @@
                 let html = '';
                 if (key !== 'chart1' && CHART_ALLOWED[key]) {
                     html += `<select class="chart-type-select" aria-label="${escapeAttr(t('studioType'))}" onchange="setChartStyle('${key}', { type: this.value }, true)">` +
-                        CHART_ALLOWED[key].map(ty => `<option value="${ty}">${escapeAttr(t(CHART_TYPE_DEFS[ty].k))}</option>`).join('') + '</select>';
+                        CHART_TYPE_GROUPS.map(([gk, list]) => { const av = list.filter(ty => CHART_ALLOWED[key].includes(ty)); return av.length ? `<optgroup label="${escapeAttr(t(gk))}">` + av.map(ty => `<option value="${ty}" title="${escapeAttr(t('cd_' + ty))}">${escapeAttr(t(CHART_TYPE_DEFS[ty].k))}</option>`).join('') + '</optgroup>' : ''; }).join('') + '</select>';
                 }
                 if (!isCustomKey(key) || (csById(key) && csById(key).type === 'chart')) html += `<button type="button" class="chart-gear" title="${escapeAttr(t('studioTitle'))}" onclick="openStudio('${key}')">⚙<span class="gear-label"> ${escapeAttr(t('studioShort'))}</span></button>`;
                 if (isCustomKey(key)) html += `<button type="button" class="chart-gear" onclick="openCsEditor('${key.slice(3)}')">✎<span class="gear-label"> ${escapeAttr(t('csEdit'))}</span></button>`;
@@ -4582,7 +5190,7 @@
             const key = studioKey, isG = key === 'chart1', st = getChartStyle(key);
             const type = st.type, fam = isG ? null : CHART_TYPE_DEFS[type].fam;
             const last = CHART_STUDIO_LAST[key];
-            const isBar = isG || ['bar', 'hbar', 'stacked'].includes(type), isLine = ['line', 'area', 'stepped'].includes(type);
+            const isBar = isG || CHART_TYPE_DEFS[type].js === 'bar', isLine = ['line', 'area', 'stepped', 'areaStacked', 'area100', 'comboStacked', 'comboClustered'].includes(type);
             const multi = !!(last && last.multi);
             const sec = (title, inner) => `<section class="st-sec"><h5>${escapeAttr(title)}</h5>${inner}</section>`;
             const tog = (label, prop, val) => `<label class="st-row"><span>${escapeAttr(label)}</span><span class="st-switch"><input type="checkbox" ${val ? 'checked' : ''} onchange="studioSet('${prop}', this.checked)"><i></i></span></label>`;
@@ -4590,7 +5198,11 @@
             const selc = (label, prop, opts, val) => `<label class="st-row"><span>${escapeAttr(label)}</span><select class="st-select" onchange="studioSet('${prop}', this.value)">${opts.map(o => `<option value="${o[0]}" ${o[0] === val ? 'selected' : ''}>${escapeAttr(t(o[1]))}</option>`).join('')}</select></label>`;
             let h = '';
             if (!isG) {
-                h += sec(t('studioType'), `<div class="st-types">${CHART_ALLOWED[key].map(ty => `<button type="button" class="st-type${ty === type ? ' on' : ''}" onclick="setChartStyle('${key}', { type: '${ty}' }, true)">${CHART_TYPE_DEFS[ty].icon}<span>${escapeAttr(t(CHART_TYPE_DEFS[ty].k))}</span></button>`).join('')}</div>`);
+                // Same 3 rows as the Power BI visualizations pane (+ "More"); hover a button for its description.
+                h += sec(t('studioType'), CHART_TYPE_GROUPS.map(([gk, list]) => {
+                    const av = list.filter(ty => CHART_ALLOWED[key].includes(ty)); if (!av.length) return '';
+                    return `<div class="st-tgroup">${escapeAttr(t(gk))}</div><div class="st-types">${av.map(ty => `<button type="button" class="st-type${ty === type ? ' on' : ''}" title="${escapeAttr(t(CHART_TYPE_DEFS[ty].k) + ' — ' + t('cd_' + ty))}" onclick="setChartStyle('${key}', { type: '${ty}' }, true)">${CHART_TYPE_DEFS[ty].icon}<span>${escapeAttr(t(CHART_TYPE_DEFS[ty].k))}</span></button>`).join('')}</div>`;
+                }).join('') + `<div class="st-tdesc">${escapeAttr(t('cd_' + type))}</div>`);
             }
             // palette
             const pals = isG ? GANTT_PALETTES : CHART_PALETTES;
@@ -4617,8 +5229,9 @@
                 s += selc(t('stLegend'), 'legend', [['auto', 'legAuto'], ['top', 'legTop'], ['bottom', 'legBottom'], ['right', 'legRight'], ['none', 'legNone']], st.legend);
                 if (isBar) s += tog(t('stGradient'), 'gradient', st.gradient) + rng(t('stRadius'), 'radius', 0, 20, st.radius, 'px') + rng(t('stThick'), 'thick', 20, 100, st.thick, '%');
                 if (isLine || fam === 'radar') s += rng(t('stLine'), 'line', 1, 7, st.line, 'px') + rng(t('stPoint'), 'point', 0, 9, st.point, 'px');
-                if (type === 'line' || type === 'area') s += tog(t('stSmooth'), 'smooth', st.smooth);
-                if (type === 'area' || fam === 'radar') s += rng(t('stFill'), 'fill', 2, 70, st.fill, '%');
+                else if (type === 'scatter') s += rng(t('stPoint'), 'point', 0, 9, st.point, 'px');
+                if (['line', 'area', 'areaStacked', 'area100', 'comboStacked', 'comboClustered'].includes(type)) s += tog(t('stSmooth'), 'smooth', st.smooth);
+                if (['area', 'areaStacked', 'area100'].includes(type) || fam === 'radar') s += rng(t('stFill'), 'fill', 2, 70, st.fill, '%');
                 if (fam === 'radial') s += rng(t('stBorder'), 'border', 0, 8, st.border, 'px');
                 if (type === 'doughnut') s += rng(t('stCutout'), 'cutout', 20, 85, st.cutout, '%');
                 s += selc(t('stFont'), 'font', [['sm', 'fontSm'], ['md', 'fontMd'], ['lg', 'fontLg']], st.font) + selc(t('stHeight'), 'height', [['sm', 'hSm'], ['md', 'hMd'], ['lg', 'hLg']], st.height);
@@ -4951,7 +5564,7 @@
         // =================== CUSTOM SECTIONS: add your own Chart / KPI / Notes section ===================
         const CS_KEY = 'facilities_custom_sections_v1';
         const CS_ACCENTS = ['#8b5cf6', '#0ea5e9', '#f59e0b', '#10b981', '#ec4899', '#ef4444', '#14b8a6', '#6366f1'];
-        const CS_ALL_TYPES = ['bar', 'hbar', 'stacked', 'line', 'area', 'stepped', 'doughnut', 'pie', 'polar', 'radar'];
+        const CS_ALL_TYPES = ALL_CHART_TYPES;
         const CUSTOM_CHARTS = {};
         let customSections = [], csEdit = null, lastDeletedCustom = null;
         function isCustomKey(k) { return typeof k === 'string' && k.indexOf('cs_') === 0; }
@@ -5226,7 +5839,300 @@
         }
         // =================== END XTREME MAKEOVER v4: JS ===================
 
-        window.onload = function () { initChartTools(); initDatePickers(); init(); renderCustomSections(); initMakeover(); applySections(); decorateSectionTitles(); updateHeroStats(); paintGanttLegend(); };
+        // =================== v5 LAYOUT EDITOR: move / resize / align sections like a Power BI report ===================
+        // "✥ Edit layout" turns every section into a window you can drag (anywhere on it) and resize (corners
+        // and edges). Pink guide lines appear and the window snaps when its edges or centre line up with
+        // another window or with the canvas; otherwise it snaps to a 10 px grid. Hold Alt to move freely.
+        // The layout is saved per viewer (this browser), like the chart styles. "Reset layout" restores
+        // the original grid.
+        const LAYOUT_KEY = 'facilities_layout_v1';
+        const LE_GRID = 10, LE_SNAP = 7, LE_MINW = 220, LE_MINH = 150, LE_GAP = 20;
+        const LE = { on: false, sel: null, drag: null, grid: true, snap: true, dirty: false, wasFree: false };
+        function leLoad() {
+            try { const o = JSON.parse(localStorage.getItem(LAYOUT_KEY)); if (o && typeof o === 'object') return { free: !!o.free, items: o.items || {}, grid: o.grid !== false, snap: o.snap !== false }; } catch (e) {}
+            return { free: false, items: {}, grid: true, snap: true };
+        }
+        let leState = leLoad(); LE.grid = leState.grid; LE.snap = leState.snap;
+        function leSave() { leState.grid = LE.grid; leState.snap = LE.snap; try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(leState)); } catch (e) {} }
+        function leCanvas() { return document.getElementById('board-canvas'); }
+        function leCards() { const c = leCanvas(); return c ? [...c.querySelectorAll('.chart-card')].filter(el => el.id && !el.classList.contains('sec-removed')) : []; }
+        function leAllowed() { return currentDevice !== 'phone' && !(typeof presOn !== 'undefined' && presOn); }
+        function leIsFree() { return leState.free && leAllowed(); }
+        function leMaxZ() { return Object.values(leState.items).reduce((m, it) => Math.max(m, it.z || 0), 0); }
+        function leName(el) { const key = Object.keys(CHART_SECTION_ID).find(k => CHART_SECTION_ID[k] === el.id); try { return key ? studioChartName(key) : el.id; } catch (e) { return el.id; } }
+        function leKey(el) { return Object.keys(CHART_SECTION_ID).find(k => CHART_SECTION_ID[k] === el.id); }
+        const leRound = (v, d) => { const f = Math.pow(10, d); return Math.round(v * f) / f; };
+
+        // Takes the current (original grid) position of every visible section as the starting layout.
+        function leCaptureFromFlow() {
+            const c = leCanvas(); if (!c) return;
+            c.classList.remove('free'); c.style.height = '';
+            const W = c.clientWidth || 1, cr = c.getBoundingClientRect(), items = {};
+            leCards().forEach((el, i) => {
+                el.style.zIndex = '';
+                let x, y;
+                if (el.offsetParent === c) { x = el.offsetLeft; y = el.offsetTop; }
+                else { const r = el.getBoundingClientRect(); x = r.left - cr.left; y = r.top - cr.top; }
+                items[el.id] = { x: leRound(x / W * 100, 3), y: Math.round(y), w: leRound(el.offsetWidth / W * 100, 3), h: Math.round(el.offsetHeight), z: i + 1 };
+            });
+            leState.items = items;
+        }
+        function leSetVars(el, it) {
+            el.style.setProperty('--le-x', it.x + '%'); el.style.setProperty('--le-y', it.y + 'px');
+            el.style.setProperty('--le-w', it.w + '%'); el.style.setProperty('--le-h', it.h + 'px');
+            el.style.zIndex = String(it.z || 1);
+        }
+        function leUpdateHeight() {
+            const c = leCanvas(); if (!c || !c.classList.contains('free')) return;
+            let maxB = 0; leCards().forEach(el => { const it = leState.items[el.id]; if (it) maxB = Math.max(maxB, it.y + it.h); });
+            c.style.height = (maxB + (LE.on ? 180 : 24)) + 'px';
+        }
+        function leApply() {
+            const c = leCanvas(); if (!c) return;
+            const free = leIsFree();
+            c.classList.toggle('free', free);
+            c.classList.toggle('le-grid', LE.on && LE.grid);
+            const cards = leCards();
+            if (!free) { c.style.height = ''; c.querySelectorAll('.chart-card').forEach(el => { el.style.zIndex = ''; }); return; }
+            let maxB = 0, added = false;
+            cards.forEach(el => { const it = leState.items[el.id]; if (it) maxB = Math.max(maxB, it.y + it.h); });
+            cards.forEach(el => {
+                let it = leState.items[el.id];
+                if (!it) { // a section that was not on the canvas yet (new custom section / restored one): add it at the bottom
+                    it = leState.items[el.id] = { x: 0, y: maxB ? maxB + LE_GAP : 0, w: 100, h: el.id === 'sec-gantt' ? 900 : 420, z: leMaxZ() + 1 };
+                    maxB = it.y + it.h; added = true;
+                }
+                leSetVars(el, it);
+            });
+            if (added) leSave();
+            leUpdateHeight();
+        }
+        function leDecorate() {
+            if (!LE.on) return;
+            leCards().forEach(el => {
+                if (el.querySelector(':scope > .le-frame')) return;
+                const f = document.createElement('div'); f.className = 'le-frame';
+                f.innerHTML = `<span class="le-tag">✥ ${escapeAttr(leName(el))}</span>` + ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map(h => `<i class="le-h le-${h}" data-h="${h}"></i>`).join('');
+                el.appendChild(f);
+            });
+        }
+        function leAfterBuild() {
+            const gw = document.getElementById('gantt-chart-wrapper');
+            if (gw) gw.style.setProperty('--gantt-min', Math.max(260, (ganttTooltipRows ? ganttTooltipRows.length : 10) * 22 + 80) + 'px');
+            if (LE.on && !leAllowed()) leExit();
+            leApply(); leDecorate(); leRenderBar();
+        }
+        function leSelect(el) {
+            document.querySelectorAll('.chart-card.le-sel').forEach(c => c.classList.remove('le-sel'));
+            LE.sel = el || null; if (el) el.classList.add('le-sel');
+            leRenderBar();
+        }
+        function leEnter() {
+            if (LE.on || !leAllowed()) return;
+            try { closeStudio(); closeCalendar(); } catch (e) {}
+            hideAllChartTips();
+            document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+            LE.wasFree = leState.free; LE.dirty = false;
+            if (!leState.free) { leCaptureFromFlow(); leState.free = true; }
+            LE.on = true; document.body.classList.add('le-editing');
+            leApply(); leDecorate(); leRenderBar();
+        }
+        function leExit() {
+            if (!LE.on) return;
+            LE.on = false; LE.drag = null; document.body.classList.remove('le-editing'); leSelect(null);
+            document.querySelectorAll('.le-frame').forEach(f => f.remove());
+            leClearGuides();
+            if (!LE.wasFree && !LE.dirty) { leState.free = false; leState.items = {}; } // nothing changed: keep the original grid
+            leSave(); leApply(); leRenderBar();
+        }
+        function leToggle() { if (LE.on) leExit(); else leEnter(); }
+        function leReset() {
+            if (!confirm(t('leResetConfirm'))) return;
+            leState.items = {};
+            if (LE.on) { leCaptureFromFlow(); leState.free = true; LE.wasFree = false; LE.dirty = false; leApply(); leDecorate(); }
+            else { leState.free = false; leApply(); }
+            leSave(); leRenderBar();
+            setTimeout(() => { try { buildAllCharts(false); } catch (e) {} }, 60);
+        }
+        function leQuick(action) {
+            const el = LE.sel; if (!el) return; const it = leState.items[el.id]; if (!it) return;
+            const W = leCanvas().clientWidth || 1, g = LE_GAP / W * 100;
+            if (action === 'half-l') { it.x = 0; it.w = leRound(50 - g / 2, 3); }
+            else if (action === 'half-r') { it.x = leRound(50 + g / 2, 3); it.w = leRound(50 - g / 2, 3); }
+            else if (action === 'third') { it.w = leRound((100 - 2 * g) / 3, 3); it.x = Math.min(it.x, leRound(100 - it.w, 3)); }
+            else if (action === 'full') { it.x = 0; it.w = 100; }
+            leSetVars(el, it); leUpdateHeight(); LE.dirty = true; leSave(); leRenderBar();
+        }
+        function leRenderBar() {
+            const bar = document.getElementById('le-bar'); if (!bar) return;
+            bar.classList.toggle('open', LE.on);
+            const btn = document.getElementById('btn-layout'); if (btn) btn.classList.toggle('on', LE.on);
+            if (!LE.on) { bar.innerHTML = ''; return; }
+            const sel = LE.sel, it = sel ? leState.items[sel.id] : null;
+            bar.innerHTML = `<span class="le-title">✥ ${escapeAttr(t('leEditing'))}</span><span class="le-hint">${escapeAttr(t('leHint'))}</span>` +
+                (sel && it ? `<span class="le-sep"></span><span class="le-selname">${escapeAttr(t('leSelected'))}: <b>${escapeAttr(leName(sel))}</b></span><button type="button" data-a="half-l">${escapeAttr(t('leHalfL'))}</button><button type="button" data-a="half-r">${escapeAttr(t('leHalfR'))}</button><button type="button" data-a="third">${escapeAttr(t('leThird'))}</button><button type="button" data-a="full">${escapeAttr(t('leFull'))}</button>` : '') +
+                `<span class="le-sep"></span><label class="le-chk"><input type="checkbox" data-a="grid" ${LE.grid ? 'checked' : ''}> ${escapeAttr(t('leGrid'))}</label><label class="le-chk"><input type="checkbox" data-a="snap" ${LE.snap ? 'checked' : ''}> ${escapeAttr(t('leSnap'))}</label>` +
+                `<button type="button" data-a="reset">↺ ${escapeAttr(t('leReset'))}</button><button type="button" class="le-done" data-a="done">✓ ${escapeAttr(t('leDone'))}</button>`;
+        }
+        // ---- guides + readout ----
+        function leClearGuides() { document.querySelectorAll('.le-guide').forEach(g => g.remove()); const ro = document.getElementById('le-readout'); if (ro) ro.style.display = 'none'; }
+        function leShowGuides(guides) {
+            const c = leCanvas(); document.querySelectorAll('.le-guide').forEach(g => g.remove());
+            guides.forEach(gd => { const el = document.createElement('div'); el.className = 'le-guide ' + (gd.v ? 'v' : 'h'); el.style[gd.v ? 'left' : 'top'] = Math.round(gd.at) + 'px'; c.appendChild(el); });
+        }
+        function leReadout(r, mode, cx, cy) {
+            const ro = document.getElementById('le-readout'); if (!ro) return;
+            ro.textContent = mode === 'move' ? `X ${Math.round(r.x)} · Y ${Math.round(r.y)}  —  ${Math.round(r.w)} × ${Math.round(r.h)}` : `${Math.round(r.w)} × ${Math.round(r.h)} px`;
+            ro.style.display = 'block';
+            ro.style.left = Math.min(window.innerWidth - ro.offsetWidth - 8, cx + 16) + 'px';
+            ro.style.top = Math.min(window.innerHeight - 30, cy + 18) + 'px';
+        }
+        // ---- drag / resize ----
+        function lePointerDown(e) {
+            if (!LE.on || (e.button !== undefined && e.button > 0)) return;
+            const frame = e.target.closest && e.target.closest('.le-frame');
+            if (!frame) { if (e.target === leCanvas()) leSelect(null); return; }
+            const card = frame.parentElement, c = leCanvas(), it = leState.items[card.id];
+            if (!it) return;
+            e.preventDefault();
+            leSelect(card);
+            const W = c.clientWidth || 1;
+            it.z = leMaxZ() + 1; card.style.zIndex = String(it.z); // bring to front
+            const handle = e.target.closest('.le-h');
+            LE.drag = {
+                card, it, frame, mode: handle ? handle.dataset.h : 'move', W, pointerId: e.pointerId,
+                sx: e.clientX, sy: e.clientY + window.scrollY, lastX: e.clientX, lastY: e.clientY, moved: false,
+                start: { x: it.x / 100 * W, y: it.y, w: it.w / 100 * W, h: it.h },
+                others: leCards().filter(o => o !== card).map(o => { const oi = leState.items[o.id]; return oi ? { x: oi.x / 100 * W, y: oi.y, w: oi.w / 100 * W, h: oi.h } : null; }).filter(Boolean)
+            };
+            try { frame.setPointerCapture(e.pointerId); } catch (_) {}
+            card.classList.add('le-dragging');
+            requestAnimationFrame(leAutoScroll);
+        }
+        function lePointerMove(e) {
+            const d = LE.drag; if (!d || e.pointerId !== d.pointerId) return;
+            d.lastX = e.clientX; d.lastY = e.clientY; d.alt = e.altKey;
+            leDragUpdate();
+        }
+        function leDragUpdate() {
+            const d = LE.drag; if (!d) return;
+            const dx = d.lastX - d.sx, dy = (d.lastY + window.scrollY) - d.sy, m = d.mode, s = d.start, W = d.W;
+            if (Math.abs(dx) + Math.abs(dy) > 2) d.moved = true;
+            const r = { x: s.x, y: s.y, w: s.w, h: s.h };
+            if (m === 'move') { r.x += dx; r.y += dy; }
+            else {
+                if (m.indexOf('e') >= 0) r.w = s.w + dx;
+                if (m.indexOf('s') >= 0) r.h = s.h + dy;
+                if (m.indexOf('w') >= 0) { r.w = s.w - dx; r.x = s.x + dx; }
+                if (m.indexOf('n') >= 0) { r.h = s.h - dy; r.y = s.y + dy; }
+                if (r.w < LE_MINW) { if (m.indexOf('w') >= 0) r.x -= (LE_MINW - r.w); r.w = LE_MINW; }
+                if (r.h < LE_MINH) { if (m.indexOf('n') >= 0) r.y -= (LE_MINH - r.h); r.h = LE_MINH; }
+            }
+            const guides = [];
+            let snappedX = false, snappedY = false;
+            if (LE.snap && !d.alt) {
+                const xs = [0, W / 2, W], ys = [0];
+                d.others.forEach(o => { xs.push(o.x, o.x + o.w / 2, o.x + o.w, o.x - LE_GAP, o.x + o.w + LE_GAP); ys.push(o.y, o.y + o.h / 2, o.y + o.h, o.y - LE_GAP, o.y + o.h + LE_GAP); });
+                const best = (cands, lines) => { let b = null; cands.forEach(v => lines.forEach(l => { const diff = l - v; if (Math.abs(diff) <= LE_SNAP && (!b || Math.abs(diff) < Math.abs(b))) b = diff; })); return b; };
+                if (m === 'move') {
+                    const bx = best([r.x, r.x + r.w / 2, r.x + r.w], xs); if (bx !== null) { r.x += bx; snappedX = true; }
+                    const by = best([r.y, r.y + r.h / 2, r.y + r.h], ys); if (by !== null) { r.y += by; snappedY = true; }
+                } else {
+                    if (m.indexOf('e') >= 0) { const b = best([r.x + r.w], xs); if (b !== null) { r.w += b; snappedX = true; } }
+                    if (m.indexOf('w') >= 0) { const b = best([r.x], xs); if (b !== null) { r.x += b; r.w -= b; snappedX = true; } }
+                    if (m.indexOf('s') >= 0) { const b = best([r.y + r.h], ys); if (b !== null) { r.h += b; snappedY = true; } }
+                    if (m.indexOf('n') >= 0) { const b = best([r.y], ys); if (b !== null) { r.y += b; r.h -= b; snappedY = true; } }
+                }
+                // guide lines: every alignment line (edge or centre of another window / canvas) that now coincides
+                const near = (a, b) => Math.abs(a - b) < 0.75;
+                const ex = [r.x, r.x + r.w / 2, r.x + r.w], ey = [r.y, r.y + r.h / 2, r.y + r.h];
+                const gx = [0, W / 2, W], gy = [0];
+                d.others.forEach(o => { gx.push(o.x, o.x + o.w / 2, o.x + o.w); gy.push(o.y, o.y + o.h / 2, o.y + o.h); });
+                [...new Set(gx.map(v => Math.round(v * 2) / 2))].forEach(l => { if (ex.some(v => near(v, l))) guides.push({ v: true, at: l }); });
+                [...new Set(gy.map(v => Math.round(v * 2) / 2))].forEach(l => { if (ey.some(v => near(v, l))) guides.push({ v: false, at: l }); });
+            }
+            if (LE.grid && !d.alt) {
+                const sn = v => Math.round(v / LE_GRID) * LE_GRID;
+                if (m === 'move') { if (!snappedX) r.x = sn(r.x); if (!snappedY) r.y = sn(r.y); }
+                else {
+                    if (!snappedX && m.indexOf('e') >= 0) r.w = sn(r.x + r.w) - r.x;
+                    if (!snappedX && m.indexOf('w') >= 0) { const nx = sn(r.x); r.w += r.x - nx; r.x = nx; }
+                    if (!snappedY && m.indexOf('s') >= 0) r.h = sn(r.y + r.h) - r.y;
+                    if (!snappedY && m.indexOf('n') >= 0) { const ny = sn(r.y); r.h += r.y - ny; r.y = ny; }
+                }
+            }
+            // keep it on the canvas
+            if (m === 'move') { r.x = Math.max(0, Math.min(W - r.w, r.x)); r.y = Math.max(0, r.y); }
+            else {
+                if (r.x < 0) { r.w += r.x; r.x = 0; }
+                if (r.x + r.w > W) r.w = W - r.x;
+                if (r.y < 0) { r.h += r.y; r.y = 0; }
+                r.w = Math.max(LE_MINW, r.w); r.h = Math.max(LE_MINH, r.h);
+            }
+            const it = d.it;
+            it.x = leRound(r.x / W * 100, 3); it.y = Math.round(r.y); it.w = leRound(Math.min(r.w, W) / W * 100, 3); it.h = Math.round(r.h);
+            leSetVars(d.card, it); leUpdateHeight(); leShowGuides(guides); leReadout(r, m, d.lastX, d.lastY);
+        }
+        function lePointerUp(e) {
+            const d = LE.drag; if (!d || (e && e.pointerId !== d.pointerId)) return;
+            LE.drag = null; d.card.classList.remove('le-dragging');
+            try { d.frame.releasePointerCapture(d.pointerId); } catch (_) {}
+            leClearGuides();
+            if (d.moved) { LE.dirty = true; leSave(); }
+            leUpdateHeight(); leRenderBar();
+        }
+        function leAutoScroll() {
+            const d = LE.drag; if (!d) return;
+            const edge = 56; let v = 0;
+            if (d.lastY > window.innerHeight - edge) v = Math.ceil((d.lastY - (window.innerHeight - edge)) / 3);
+            else if (d.lastY < edge) v = -Math.ceil((edge - d.lastY) / 3);
+            if (v && !(v < 0 && window.scrollY <= 0)) { window.scrollBy({ top: v, left: 0, behavior: 'instant' }); leDragUpdate(); }
+            requestAnimationFrame(leAutoScroll);
+        }
+        function leNudge(e) {
+            if (!LE.on) return;
+            const tg = e.target; if (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return;
+            if ([...document.querySelectorAll('.modal-overlay, .cs-overlay.open')].some(o => o.getClientRects().length)) return;
+            if (e.key === 'Escape') { e.preventDefault(); if (LE.sel) leSelect(null); else leExit(); return; }
+            const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+            if (!mv || !LE.sel) return;
+            e.preventDefault();
+            const it = leState.items[LE.sel.id]; if (!it) return;
+            const W = leCanvas().clientWidth || 1, step = e.shiftKey ? 10 : 1;
+            if (e.altKey) { it.w = leRound(Math.max(LE_MINW / W * 100, Math.min(100 - it.x, it.w + mv[0] * step / W * 100)), 3); it.h = Math.max(LE_MINH, it.h + mv[1] * step); }
+            else { it.x = leRound(Math.max(0, Math.min(100 - it.w, it.x + mv[0] * step / W * 100)), 3); it.y = Math.max(0, it.y + mv[1] * step); }
+            leSetVars(LE.sel, it); leUpdateHeight(); LE.dirty = true; leSave();
+        }
+        function leInit() {
+            const c = leCanvas(); if (!c) return;
+            c.addEventListener('pointerdown', lePointerDown);
+            window.addEventListener('pointermove', lePointerMove);
+            window.addEventListener('pointerup', lePointerUp);
+            window.addEventListener('pointercancel', lePointerUp);
+            // while editing, a click on a window never opens its editor (charts 5-8 open one on click)
+            c.addEventListener('click', e => { if (LE.on && e.target.closest && e.target.closest('.le-frame')) { e.stopPropagation(); e.preventDefault(); } }, true);
+            // double-click a window while editing -> open its "Customize" panel
+            c.addEventListener('dblclick', e => { if (!LE.on) return; const f = e.target.closest && e.target.closest('.le-frame'); if (!f) return; const k = leKey(f.parentElement); if (k && (!isCustomKey(k) || (csById(k) && csById(k).type === 'chart'))) openStudio(k); });
+            document.addEventListener('keydown', leNudge);
+            const bar = document.getElementById('le-bar');
+            if (bar) {
+                bar.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (!b) return; const a = b.dataset.a; if (a === 'done') leExit(); else if (a === 'reset') leReset(); else leQuick(a); });
+                bar.addEventListener('change', e => { const a = e.target.dataset.a; if (a === 'grid') { LE.grid = e.target.checked; leApply(); } else if (a === 'snap') LE.snap = e.target.checked; leSave(); });
+            }
+            window.addEventListener('resize', () => { if (leIsFree()) leUpdateHeight(); });
+            leApply(); leRenderBar();
+        }
+        // Keep the editor in sync with everything that rebuilds sections, and step aside while presenting.
+        (function () {
+            const _b = buildAllCharts; buildAllCharts = function () { const r = _b.apply(this, arguments); try { leAfterBuild(); } catch (e) { console.error(e); } return r; };
+            const _as = applySections; applySections = function () { const r = _as.apply(this, arguments); try { leApply(); leDecorate(); } catch (e) {} return r; };
+            const _al = applyLanguage; applyLanguage = function () { const r = _al.apply(this, arguments); try { leRenderBar(); document.querySelectorAll('.le-frame .le-tag').forEach(tg => { tg.textContent = '✥ ' + leName(tg.closest('.chart-card')); }); } catch (e) {} return r; };
+            const _sp = startPresentation; startPresentation = function () { if (LE.on) leExit(); const r = _sp.apply(this, arguments); leApply(); return r; };
+            const _ep = stopPresentation; stopPresentation = function () { const r = _ep.apply(this, arguments); leApply(); return r; };
+        })();
+        // =================== END v5 LAYOUT EDITOR ===================
+
+        window.onload = function () { initChartTools(); initDatePickers(); init(); renderCustomSections(); initMakeover(); applySections(); decorateSectionTitles(); updateHeroStats(); paintGanttLegend(); leInit(); ['gantt-tooltip', 'scurve-tooltip'].forEach(id => { const el = document.getElementById(id); if (el) document.body.appendChild(el); }); };
     </script>
 </body>
 </html>
