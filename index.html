@@ -126,6 +126,35 @@ thead th{padding:9px 12px;background:#F8FAFC;border-bottom:1px solid var(--borde
 .wwa-hint{border:1px dashed #CBD5E1;border-radius:14px;padding:34px 20px;text-align:center;color:#475569;font-size:.84rem;background:#fff}
 .wwa-hint .ico{font-size:1.6rem;color:#94A3B8;display:block;margin-bottom:8px}
 @media (max-width:980px){.wwa-layout{display:block}#wwa-inbox{position:static;max-height:none;margin-bottom:16px}}
+/* V9.20.6 — Análisis LPA */
+.lpaa-box{max-width:1500px;width:97vw;padding:18px 20px;max-height:95vh;overflow:auto;background:#F8FAFC}
+.lpaa-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.lpaa-t{font-size:1.05rem;color:var(--navy)} .lpaa-sub{font-size:.72rem;color:#64748B;margin-top:3px}
+.lpaa-acts{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.lpaa-lab{display:flex;flex-direction:column;font-size:.66rem;color:#64748B;font-weight:600;gap:2px}.lpaa-lab .inp{width:auto;padding:6px 8px}
+.lpaa-filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px}
+.lpaa-f{display:flex;flex-direction:column;gap:2px}.lpaa-f label{font-size:.66rem;color:#64748B;font-weight:600}.lpaa-f .inp{width:auto;padding:6px 8px}
+.lpaa-multi{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
+.lpaa-dd{position:relative}.lpaa-dd summary{list-style:none;cursor:pointer;padding:6px 10px;font-size:.76rem;white-space:nowrap;width:auto}
+.lpaa-dd summary::-webkit-details-marker{display:none}.lpaa-dd summary::after{content:" ▾";color:#94A3B8}
+.lpaa-ddl{position:absolute;z-index:30;top:calc(100% + 4px);left:0;background:#fff;border:1px solid #CBD5E1;border-radius:10px;box-shadow:0 10px 30px -12px rgba(15,23,42,.35);padding:8px;min-width:220px;max-width:340px;max-height:300px;overflow:auto}
+.lpaa-ddl label{display:flex;gap:7px;align-items:flex-start;font-size:.74rem;padding:4px 2px;cursor:pointer;color:#334155}
+.lpaa-n{background:#1D4ED8;color:#fff;border-radius:9px;padding:0 6px;font-size:.66rem;margin-left:3px}
+.lpaa-vacio{font-size:.72rem;color:#94A3B8}.lpaa-limpiar{padding:6px 10px;font-size:.74rem}
+.lpaa-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.lpaa-chip{background:#EFF6FF;color:#1E3A8A;border:1px solid #BFDBFE;border-radius:999px;padding:3px 10px;font-size:.7rem}.lpaa-chip0{background:#F1F5F9;color:#475569;border-color:#E2E8F0}
+.lpaa-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.lpaa-k{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px}
+.lpaa-kl{font-size:.68rem;color:#64748B;font-weight:600}.lpaa-kv{font-size:1.7rem;font-weight:800;color:var(--navy);line-height:1.2;margin-top:2px}.lpaa-ks{font-size:.68rem;color:#64748B;margin-top:2px}
+.lpaa-k.k-ok .lpaa-kv{color:#15803D}.lpaa-k.k-med .lpaa-kv{color:#B45309}.lpaa-k.k-mal .lpaa-kv{color:#B91C1C}
+.lpaa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:12px}
+.lpaa-card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;min-width:0}
+.lpaa-ch{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.lpaa-ch b{font-size:.82rem;color:var(--navy)}
+.lpaa-cc{display:flex;gap:6px;align-items:center}.lpaa-cc .inp{width:auto;padding:4px 6px;font-size:.72rem}.lpaa-tb{padding:4px 8px}
+.lpaa-inc{font-size:.68rem;font-weight:700;color:#475569;display:flex;gap:4px;align-items:center;cursor:pointer}
+.lpaa-cv{position:relative;height:280px}.lpaa-vacio2,.lpaa-cargando{display:flex;align-items:center;justify-content:center;height:100%;min-height:120px;color:#94A3B8;font-size:.8rem;text-align:center}
+.lpaa-tab table{width:100%;border-collapse:collapse;font-size:.72rem;margin-top:8px}.lpaa-tab td,.lpaa-tab th{border-bottom:1px solid #F1F5F9;padding:4px 6px;text-align:left}
+#lpaq-analisis-btn{display:none;margin-bottom:16px}
 .mgr-inbox{background:#F1F5F9;border:1px solid #E2E8F0;border-radius:14px;padding:12px}
 .mgr-ih{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .mgr-ih b{font-size:.95rem;color:var(--navy)}
@@ -743,6 +772,7 @@ const LPA_AREAS = {
         <i class="fas fa-person-digging" style="margin-right:5px"></i>Mis Actividades
       </button>
       <button onclick="goBoard()" id="nav-board" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s;display:none" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-chart-gantt" style="margin-right:5px"></i>Facilities Board</button>
+      <button onclick="goWwpDashboard()" id="nav-wwp" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s;display:none" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-chart-column" style="margin-right:5px"></i>WW Dashboard</button>
       <button onclick="goWwAprob()" id="nav-wwaprob" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s;display:none" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-clipboard-check" style="margin-right:5px"></i>Weekend Work (mi área)</button>
       <button onclick="goRFQ()" id="nav-rfq" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s;display:none" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-file-invoice-dollar" style="margin-right:5px"></i>RFQ</button>
       <button onclick="goPreventivo()" id="nav-pm" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-screwdriver-wrench" style="margin-right:5px"></i>Preventivo</button>
@@ -1240,6 +1270,11 @@ const LPA_AREAS = {
 
   <div id="lpaq-access-note" style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:.8rem;color:#1E40AF"></div>
   <!-- V9.4.0: medidores para la administración y la gerencia de Calidad -->
+  <div id="lpaq-analisis-btn" class="card" style="padding:12px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <div style="font-size:.8rem;color:#334155"><b style="color:var(--navy)"><i class="fas fa-chart-pie" style="color:#1D4ED8;margin-right:7px"></i><span data-lpaa="Análisis de cumplimiento y hallazgos|Compliance and findings analysis"></span></b>
+      <div style="font-size:.7rem;color:#64748B;margin-top:2px" data-lpaa="Filtra el cumplimiento al plan y los hallazgos, elige el tipo de gráfica y genera la presentación ejecutiva.|Filter plan compliance and findings, choose the chart type and build the executive presentation."></div></div>
+    <button class="btn-p" onclick="lpaaAbrir()"><i class="fas fa-filter" style="margin-right:6px"></i><span data-lpaa="Analizar y presentar|Analyze and present"></span></button>
+  </div>
   <div id="lpaq-medidores" style="display:none;margin-bottom:16px"></div>
   <div id="lpaq-analytics" style="margin-bottom:16px"></div>
 
@@ -1439,6 +1474,31 @@ const LPA_AREAS = {
 </div>
 
 <!-- V9.19.29: ventana de usuarios LPA (altas, cambios y bajas) -->
+<!-- V9.20.6: análisis LPA — cumplimiento al plan y hallazgos, gráficas y presentación ejecutiva -->
+<div id="modal-lpaa" class="modal-bg" style="display:none">
+ <div class="modal-box lpaa-box">
+  <div class="lpaa-head">
+    <div><strong class="lpaa-t"><i class="fas fa-chart-pie" style="color:#1D4ED8;margin-right:8px"></i><span data-l="Análisis LPA · cumplimiento y hallazgos|LPA analysis · compliance and findings"></span></strong>
+      <div id="lpaa-sub" class="lpaa-sub"></div></div>
+    <div class="lpaa-acts">
+      <label class="lpaa-lab"><span data-l="Idioma de la presentación|Presentation language"></span>
+        <select id="lpaa-pptlang" class="inp"><option value="es">Español</option><option value="en">English</option><option value="ja">日本語</option></select></label>
+      <button class="btn-p" id="lpaa-ppt" onclick="lpaaPresentacion()"><i class="fas fa-file-powerpoint" style="margin-right:6px"></i><span data-l="Generar presentación|Build presentation"></span></button>
+      <button class="btn-g" onclick="lpaaCerrar()" style="padding:6px 11px" aria-label="Cerrar">×</button>
+    </div>
+  </div>
+  <div class="lpaa-filtros" id="lpaa-filtros">
+    <div class="lpaa-f"><label data-l="Desde|From"></label><input type="date" id="lpaa-desde" class="inp" onchange="lpaaCargar()"></div>
+    <div class="lpaa-f"><label data-l="Hasta|To"></label><input type="date" id="lpaa-hasta" class="inp" onchange="lpaaCargar()"></div>
+    <div class="lpaa-f"><label data-l="Periodo rápido|Quick period"></label><select id="lpaa-rapido" class="inp" onchange="lpaaRapido(this.value)"><option value="" data-l="—|—"></option><option value="mes" data-l="Este mes|This month"></option><option value="mesant" data-l="Mes anterior|Last month"></option><option value="trim" data-l="Últimos 3 meses|Last 3 months"></option><option value="anio" data-l="Este año|This year"></option></select></div>
+    <div id="lpaa-multi" class="lpaa-multi"></div>
+    <button class="btn-g lpaa-limpiar" onclick="lpaaLimpiar()"><i class="fas fa-eraser" style="margin-right:5px"></i><span data-l="Quitar filtros|Clear filters"></span></button>
+  </div>
+  <div id="lpaa-chips" class="lpaa-chips"></div>
+  <div id="lpaa-kpis" class="lpaa-kpis"></div>
+  <div id="lpaa-grid" class="lpaa-grid"></div>
+ </div>
+</div>
 <div id="modal-lpaq-usuarios" class="modal-bg" style="display:none">
  <div class="modal-box" style="max-width:1100px;width:96vw;padding:20px;max-height:94vh;overflow:auto">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
@@ -3698,7 +3758,7 @@ let NOTIF_DATA=[]; let NOTIF_TIMER=null; let NOTIF_LAST_UNREAD=0; let NOTIF_CURR
 
 // V8.8.3 — Identificador de la versión de esta interfaz. Sirve para
 // distinguir un problema real de una copia vieja en caché del navegador.
-const FRONTEND_BUILD = '9.20.4';
+const FRONTEND_BUILD = '9.20.6';
 
 let _I18N_APPLYING = false;   // V8.6.5: evita que la traducción se retroalimente
 let LANG = localStorage.getItem('ktmex_lang');
@@ -5035,6 +5095,7 @@ function configureRoleUI() {
   if($('nav-rfq'))$('nav-rfq').style.display=(['ingeniero','compras','manager','tecnico'].includes(role)&&!(SESSION&&SESSION.user&&SESSION.user.soloWeekendWork))?'':'none';
   // V9.6.0: Problem Solving (técnicos e ingenieros) y Facilities Board (editores y consulta de Inagaki y Kojima).
   if($('nav-wwaprob')){const uu=SESSION&&SESSION.user;$('nav-wwaprob').style.display=(role==='aprobador'||role==='ingeniero'||(uu&&uu.aprobadorWW))?'':'none';}   // V9.9.0
+  if($('nav-wwp'))$('nav-wwp').style.display=(role==='ingeniero'||role==='manager'||(role==='tecnico'&&hasAdminPrivilege()))?'':'none';   // V9.20.5: Weekend Work Plan Dashboard
   if($('nav-board')){const un=String(SESSION&&SESSION.user&&SESSION.user.username||'').toLowerCase();
     $('nav-board').style.display=(['aramirez','ploya','ainagaki','ykojima'].includes(un)||(role==='tecnico'&&hasAdminPrivilege()))?'':'none';}
   // V9.19.21: MOE · JRA · Facilities en el panel de administradores (Ingeniería, managers y técnico administrador).
@@ -5079,7 +5140,7 @@ function configureRoleUI() {
   }
   // V9.9.0: quien solo aprueba Weekend Work no ve nada más.
   if(role==='aprobador'){
-    ['nav-sol','nav-lpa','nav-checklists','nav-compra','nav-act','nav-platform','nav-inv','nav-recepcion','nav-electricas','nav-admin','nav-pm','nav-rfq','nav-board','nav-dojo','nav-proyectos'].forEach(id=>{if($(id))$(id).style.display='none';});
+    ['nav-sol','nav-lpa','nav-checklists','nav-compra','nav-act','nav-platform','nav-inv','nav-recepcion','nav-electricas','nav-admin','nav-pm','nav-rfq','nav-board','nav-dojo','nav-proyectos','nav-wwp'].forEach(id=>{if($(id))$(id).style.display='none';});
     if($('nav-wwaprob'))$('nav-wwaprob').style.display='';
   }
   configureManagerDashboardTabs();
@@ -5457,6 +5518,46 @@ async function psAccion(accion,id){
 }
 
 // ── Facilities Board ────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════
+// V9.20.5 — WEEKEND WORK PLAN DASHBOARD: tablero anual que se alimenta de Weekend Work.
+// El archivo público no trae datos: el servidor manda el histórico + lo del sistema y el diseño compartido.
+// Al guardar se separa: el diseño va a todos; del estado solo se guarda el histórico (lo del sistema se corrige en Weekend Work).
+// ══════════════════════════════════════════════════════════════
+let WWP_ULT={diseno:'',historico:''};
+async function goWwpDashboard(){
+  if(!SESSION){showView('login');return;}
+  const r=await api({action:'getWwpDashboard',token:SESSION.token});
+  if(!r.success){toast(r.error||'No disponible','err');return;}
+  WWP_ULT={diseno:'',historico:''};
+  try{const s0=JSON.parse(r.estado);WWP_ULT=wwpPartes_(s0);}catch(e){}
+  const rs=r.resumen||{};
+  htAbrir_({archivo:'weekend-dashboard.html',
+    claves:{'ktmex_wwp_dashboard_v1':'estado'},
+    datos:{'ktmex_wwp_dashboard_v1':r.estado},
+    idioma:(LANG==='en'&&LANG_JA&&esJapones_())?'ja':LANG,
+    editable:r.puedeEditar,
+    css:r.puedeEditar?'':'.modeb{display:none!important}',
+    aviso:r.puedeEditar?'':'Vista de consulta.',
+    barra:`<b>Weekend Work Plan Dashboard</b> · ${rs.sistema||0} actividades del sistema (${rs.finesSistema||0} fines de semana) + ${rs.historico||0} del histórico${r.guardado?' · diseño guardado '+escapeHtml(fmtDateTime(r.guardado))+(r.por?' por '+escapeHtml(r.por):''):''}`,
+    guardar:wwpGuardar_});
+}
+function wwpPartes_(S){
+  const oc=S._histOculto||{acts:[],wks:[]}, dis=Object.assign({},S);
+  ['acts','wks','_histOculto','view'].forEach(k=>delete dis[k]);
+  return {diseno:JSON.stringify(dis),
+    historico:JSON.stringify({acts:(S.acts||[]).filter(a=>a.src!=='sis').concat(oc.acts||[]),wks:(S.wks||[]).filter(w=>w.src!=='sis').concat(oc.wks||[])})};
+}
+async function wwpGuardar_(campo,valor){
+  let S; try{S=JSON.parse(valor);}catch(e){return {success:false,error:'Estado no válido'};}
+  const p=wwpPartes_(S), q={action:'guardarWwpDashboard',token:SESSION.token};
+  if(p.diseno!==WWP_ULT.diseno)q.diseno=p.diseno;
+  if(p.historico!==WWP_ULT.historico)q.historico=p.historico;
+  if(q.diseno===undefined&&q.historico===undefined)return {success:true};
+  let r=await api(q);
+  if(!r.success&&r.reduccion&&confirm((r.error||'')+'\n\n¿Guardar de todos modos?')){q.confirmarReduccion=true;r=await api(q);}
+  if(r.success){if(q.diseno!==undefined)WWP_ULT.diseno=p.diseno;if(q.historico!==undefined)WWP_ULT.historico=p.historico;}
+  return r;
+}
 async function goBoard(){
   const r=await api({action:'getFacilitiesBoard',token:SESSION.token});
   if(!r.success){toast(r.error||'No disponible','err');return;}
@@ -8151,6 +8252,305 @@ function lpaqRenderMedidores_(m){
     <div style="font-size:.66rem;color:#64748B;margin-top:6px">${m.auditorias} ${en?'audits':'auditorías'} · ${m.hallazgos} ${en?'findings in the period':'hallazgos en el periodo'}</div>`;
 }
 
+// ══════════════════════════════════════════════════════════════
+// V9.20.6 — ANÁLISIS LPA: cumplimiento al plan de auditorías y hallazgos.
+// Filtros (periodo, área, nivel, auditor, turno, línea, máquina y datos del hallazgo), tipo de gráfica por tarjeta
+// y presentación ejecutiva en PowerPoint (gráficas nativas, editables) en español, inglés o japonés.
+// Lo usan la administración LPA y la gerencia. Los datos llegan del servidor (lpaqAnalisis) y se filtran aquí.
+// ══════════════════════════════════════════════════════════════
+const LPAA={r:null,f:{},tipos:{},incluir:{},charts:{},tabla:{}};
+const LPAA_COL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+const LPAA_EST={ok:'#15803D',tarde:'#D97706',mal:'#DC2626',vent:'#94A3B8'};
+const LPAA_TXT={
+  es:{titulo:'Presentación ejecutiva · LPA Quality',periodo:'Periodo',filtros:'Filtros',sinFiltros:'Sin filtros (todo)',generado:'Generado por',resumen:'Resumen',
+    prog:'Auditorías programadas (vencidas a la fecha)',real:'Realizadas',cumpl:'Cumplimiento al plan',atiempo:'A tiempo',tarde:'Fuera de tiempo',noreal:'No realizadas',ventana:'En ventana (sin vencer)',
+    audits:'Auditorías realizadas',conf:'Conformidad (OK / OK+NOK)',hall:'Hallazgos',abiertos:'Abiertos',cerrados:'Cerrados',cierreT:'Cierre a tiempo',venc:'Hallazgos vencidos',
+    abiertosT:'Hallazgos abiertos y vencidos',col:['Folio','Fecha','Área','Pregunta','Área responsable','Champion','Compromiso','Días vencido'],sinDatos:'Sin datos con estos filtros',
+    clave:'Lectura clave',mayor:'Mayor',menor:'Menor',total:'Total',meses:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+    est:{'Abierta':'Abierta','En proceso':'En proceso','Pendiente de validación':'Pendiente de validación','Cerrada':'Cerrada'},otros:'Otros',sinDato:'(sin dato)',de:'de'},
+  en:{titulo:'Executive presentation · LPA Quality',periodo:'Period',filtros:'Filters',sinFiltros:'No filters (all data)',generado:'Generated by',resumen:'Summary',
+    prog:'Scheduled audits (due to date)',real:'Completed',cumpl:'Plan compliance',atiempo:'On time',tarde:'Late',noreal:'Not done',ventana:'In window (not yet due)',
+    audits:'Audits performed',conf:'Conformity (OK / OK+NOK)',hall:'Findings',abiertos:'Open',cerrados:'Closed',cierreT:'On-time closure',venc:'Overdue findings',
+    abiertosT:'Open and overdue findings',col:['Folio','Date','Area','Question','Responsible area','Champion','Due date','Days overdue'],sinDatos:'No data for these filters',
+    clave:'Key reading',mayor:'Highest',menor:'Lowest',total:'Total',meses:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    est:{'Abierta':'Open','En proceso':'In progress','Pendiente de validación':'Pending validation','Cerrada':'Closed'},otros:'Others',sinDato:'(no data)',de:'of'},
+  ja:{titulo:'エグゼクティブ報告 · LPA品質',periodo:'期間',filtros:'フィルター',sinFiltros:'フィルターなし（全データ）',generado:'作成者',resumen:'サマリー',
+    prog:'予定監査（期限到来分）',real:'実施済み',cumpl:'計画遵守率',atiempo:'期限内',tarde:'期限超過',noreal:'未実施',ventana:'猶予期間中',
+    audits:'実施監査数',conf:'適合率（OK / OK+NOK）',hall:'指摘事項',abiertos:'未完了',cerrados:'完了',cierreT:'期限内クローズ率',venc:'期限超過の指摘',
+    abiertosT:'未完了・期限超過の指摘事項',col:['フォリオ','日付','エリア','質問','責任エリア','チャンピオン','期限','超過日数'],sinDatos:'該当データなし',
+    clave:'ポイント',mayor:'最大',menor:'最小',total:'合計',meses:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+    est:{'Abierta':'未対応','En proceso':'対応中','Pendiente de validación':'検証待ち','Cerrada':'完了'},otros:'その他',sinDato:'（データなし）',de:'/'}
+};
+const LPAA_TIPOS={bar:['Columnas','Columns'],barH:['Barras horizontales','Horizontal bars'],stacked:['Columnas apiladas','Stacked columns'],line:['Línea','Line'],pie:['Pastel','Pie'],doughnut:['Dona','Doughnut']};
+// Gráficas: título (es/en/ja), tipos permitidos (el primero es el de inicio) y cómo se calculan.
+const LPAA_GRAF=[
+  {id:'cumMes',t:['Cumplimiento al plan por mes','Plan compliance by month','月別の計画遵守'],tipos:['stacked','bar','line'],fx:d=>lpaaCumMes_(d)},
+  {id:'pctMes',t:['% de cumplimiento por mes','Compliance % by month','月別遵守率（%）'],tipos:['line','bar'],pct:1,fx:d=>lpaaPctPor_(d,'mes')},
+  {id:'pctArea',t:['% de cumplimiento por área','Compliance % by area','エリア別遵守率（%）'],tipos:['barH','bar'],pct:1,fx:d=>lpaaPctPor_(d,'area')},
+  {id:'pctAud',t:['% de cumplimiento por auditor','Compliance % by auditor','監査員別遵守率（%）'],tipos:['barH','bar'],pct:1,fx:d=>lpaaPctPor_(d,'aud')},
+  {id:'pctNivel',t:['% de cumplimiento por nivel','Compliance % by level','レベル別遵守率（%）'],tipos:['bar','barH'],pct:1,fx:d=>lpaaPctPor_(d,'nivel')},
+  {id:'confMes',t:['% de conformidad por mes (OK / OK+NOK)','Conformity % by month (OK / OK+NOK)','月別適合率（OK / OK+NOK）'],tipos:['line','bar'],pct:1,fx:d=>lpaaConfMes_(d)},
+  {id:'hMes',t:['Hallazgos por mes','Findings by month','月別指摘件数'],tipos:['bar','line','stacked'],fx:d=>lpaaHMes_(d)},
+  {id:'hEst',t:['Hallazgos por estatus','Findings by status','ステータス別指摘'],tipos:['doughnut','pie','bar','barH'],est:1,fx:d=>lpaaCuenta_(d.h,'est')},
+  {id:'hResp',t:['Hallazgos por área responsable','Findings by responsible area','責任エリア別指摘'],tipos:['barH','bar','pie','doughnut'],fx:d=>lpaaCuenta_(d.h,'resp',8)},
+  {id:'hArea',t:['Hallazgos por área auditada','Findings by audited area','監査エリア別指摘'],tipos:['barH','bar','pie','doughnut'],fx:d=>lpaaCuenta_(d.h,'area',8)},
+  {id:'hCat',t:['Hallazgos por categoría','Findings by category','カテゴリ別指摘'],tipos:['barH','bar','pie','doughnut'],fx:d=>lpaaCuenta_(d.h,'cat',8)},
+  {id:'hReac',t:['Hallazgos por nivel de reacción','Findings by reaction level','リアクションレベル別指摘'],tipos:['doughnut','pie','bar'],fx:d=>lpaaCuenta_(d.h,'reac')},
+  {id:'hPreg',t:['Top 10 preguntas con más hallazgos','Top 10 questions with most findings','指摘の多い質問トップ10'],tipos:['barH','bar'],fx:d=>lpaaTopPreg_(d)},
+  {id:'hAud',t:['Hallazgos por auditor','Findings by auditor','監査員別指摘'],tipos:['barH','bar'],fx:d=>lpaaCuenta_(d.h,'aud',10)}
+];
+// Filtros de lista: clave, etiqueta, de dónde salen los valores y a qué conjuntos aplican (p = programa, a = auditorías, h = hallazgos).
+const LPAA_FILT=[
+  {k:'area',l:['Área','Area'],src:['p','a','h']},{k:'nivel',l:['Nivel','Level'],src:['p','a','h']},{k:'aud',l:['Auditor','Auditor'],src:['p','a','h']},
+  {k:'turno',l:['Turno','Shift'],src:['a','h']},{k:'linea',l:['Línea','Line'],src:['a','h']},{k:'maq',l:['Máquina','Machine'],src:['p','h']},
+  {k:'est',l:['Estatus del hallazgo','Finding status'],src:['h']},{k:'resp',l:['Área responsable','Responsible area'],src:['h']},{k:'champ',l:['Champion','Champion'],src:['h']},
+  {k:'cat',l:['Categoría','Category'],src:['h']},{k:'reac',l:['Nivel de reacción','Reaction level'],src:['h']}
+];
+const lpaaL=(es,en)=>LANG==='en'?en:es;
+function lpaaTraducir_(root){(root||document).querySelectorAll('#modal-lpaa [data-l]').forEach(el=>{const p=el.getAttribute('data-l').split('|');el.textContent=lpaaL(p[0],p[1]);});}
+function lpaaAbrir(){
+  $('modal-lpaa').style.display='flex'; lpaaTraducir_();
+  $('lpaa-pptlang').value=(LANG==='en'&&typeof LANG_JA!=='undefined'&&LANG_JA&&esJapones_())?'ja':(LANG==='en'?'en':'es');
+  if(!$('lpaa-desde').value){const h=new Date();$('lpaa-desde').value=h.getFullYear()+'-01-01';$('lpaa-hasta').value=lpaaHoyLocal_();}
+  lpaaCargar();
+}
+function lpaaCerrar(){$('modal-lpaa').style.display='none';Object.values(LPAA.charts).forEach(c=>{try{c.destroy();}catch(e){}});LPAA.charts={};}
+function lpaaHoyLocal_(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function lpaaRapido(v){
+  const d=new Date(), y=d.getFullYear(), m=d.getMonth(), f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(v==='mes'){$('lpaa-desde').value=f(new Date(y,m,1));$('lpaa-hasta').value=f(d);}
+  if(v==='mesant'){$('lpaa-desde').value=f(new Date(y,m-1,1));$('lpaa-hasta').value=f(new Date(y,m,0));}
+  if(v==='trim'){$('lpaa-desde').value=f(new Date(y,m-2,1));$('lpaa-hasta').value=f(d);}
+  if(v==='anio'){$('lpaa-desde').value=f(new Date(y,0,1));$('lpaa-hasta').value=f(d);}
+  $('lpaa-rapido').value=''; if(v)lpaaCargar();
+}
+async function lpaaCargar(){
+  $('lpaa-grid').innerHTML='<div class="lpaa-cargando"><i class="fas fa-spinner fa-spin" style="margin-right:6px"></i>'+lpaaL('Cargando datos…','Loading data…')+'</div>';
+  try{
+    const r=await api({action:'lpaqAnalisis',token:SESSION.token,desde:$('lpaa-desde').value,hasta:$('lpaa-hasta').value});
+    if(!r.success){$('lpaa-grid').innerHTML='<div class="lpaa-cargando" style="color:#B91C1C">'+escapeHtml(r.error||'Error')+'</div>';return;}
+    LPAA.r=r; $('lpaa-desde').value=r.desde; $('lpaa-hasta').value=r.hasta;
+    lpaaFiltrosRender_(); lpaaRender();
+  }catch(e){$('lpaa-grid').innerHTML='<div class="lpaa-cargando" style="color:#B91C1C">'+escapeHtml(e.message)+'</div>';}
+}
+function lpaaValores_(k){
+  const r=LPAA.r, set=new Set(), F=LPAA_FILT.find(x=>x.k===k);
+  if(F.src.includes('p'))r.programa.forEach(x=>{if(x[k])set.add(x[k]);});
+  if(F.src.includes('a'))r.auditorias.forEach(x=>{if(x[k])set.add(x[k]);});
+  if(F.src.includes('h'))r.hallazgos.forEach(x=>{if(x[k])set.add(x[k]);});
+  return [...set].sort((a,b)=>String(a).localeCompare(String(b),'es',{numeric:true}));
+}
+function lpaaFiltrosRender_(){
+  const E=escapeHtml;
+  $('lpaa-multi').innerHTML=LPAA_FILT.map(F=>{
+    const vals=lpaaValores_(F.k), sel=LPAA.f[F.k]||[];
+    LPAA.f[F.k]=sel.filter(v=>vals.includes(v));
+    const n=LPAA.f[F.k].length;
+    return `<details class="lpaa-dd" data-k="${F.k}"><summary class="inp">${E(lpaaL(F.l[0],F.l[1]))}${n?` <b class="lpaa-n">${n}</b>`:''}</summary>
+      <div class="lpaa-ddl">${vals.length?vals.map(v=>`<label><input type="checkbox" value="${E(v)}" ${LPAA.f[F.k].includes(v)?'checked':''} onchange="lpaaFiltro('${F.k}',this.value,this.checked)"> ${E(F.k==='est'?lpaaEst_(v,LANG==='en'?'en':'es'):v)}</label>`).join(''):'<span class="lpaa-vacio">'+lpaaL('Sin valores en el periodo','No values in the period')+'</span>'}</div></details>`;
+  }).join('');
+}
+function lpaaFiltro(k,v,on){const a=LPAA.f[k]||[];LPAA.f[k]=on?[...new Set(a.concat(v))]:a.filter(x=>x!==v);
+  const dd=document.querySelector(`#lpaa-multi .lpaa-dd[data-k="${k}"] summary`);if(dd){const F=LPAA_FILT.find(x=>x.k===k),n=LPAA.f[k].length;dd.innerHTML=escapeHtml(lpaaL(F.l[0],F.l[1]))+(n?` <b class="lpaa-n">${n}</b>`:'');}
+  lpaaRender();}
+function lpaaLimpiar(){LPAA.f={};lpaaFiltrosRender_();lpaaRender();}
+function lpaaEst_(v,lg){return (LPAA_TXT[lg].est[v])||v;}
+// Aplica los filtros. Un filtro de hallazgo (estatus, champion…) solo cambia los hallazgos; turno y línea no existen en el programa.
+function lpaaDatos_(){
+  const r=LPAA.r, f=LPAA.f, pasa=(x,src)=>LPAA_FILT.every(F=>{const s=f[F.k];if(!s||!s.length||!F.src.includes(src))return true;return s.includes(x[F.k]);});
+  return {p:r.programa.filter(x=>x.est!=='Cancelada'&&pasa(x,'p')),a:r.auditorias.filter(x=>pasa(x,'a')),h:r.hallazgos.filter(x=>pasa(x,'h')),hoy:r.hoy,ventana:r.ventana||1,preg:r.preguntas};
+}
+function lpaaDias_(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);}
+// Clasifica un renglón del programa: a tiempo, tarde, no realizada, en ventana (aún no vence) o futura.
+function lpaaClase_(x,hoy,ventana){
+  if(x.est==='Realizada')return 'ok'; if(x.est==='Vencida realizada')return 'tarde';
+  if(x.f>hoy)return 'fut'; if(lpaaDias_(x.f,hoy)<=ventana)return 'vent'; return 'mal';
+}
+function lpaaKpis_(d){
+  const c={ok:0,tarde:0,mal:0,vent:0,fut:0}; d.p.forEach(x=>c[lpaaClase_(x,d.hoy,d.ventana)]++);
+  const venc=c.ok+c.tarde+c.mal, okN=d.a.reduce((t,x)=>t+x.ok,0), nokN=d.a.reduce((t,x)=>t+x.nok,0);
+  const cerr=d.h.filter(x=>x.est==='Cerrada'), abiertos=d.h.filter(x=>x.est!=='Cerrada');
+  const cierreT=cerr.filter(x=>x.comp&&x.cierre&&x.cierre<=x.comp).length, vencH=abiertos.filter(x=>x.comp&&x.comp<d.hoy);
+  return {c,venc,real:c.ok+c.tarde,cumpl:venc?Math.round((c.ok+c.tarde)/venc*1000)/10:null,atiempo:venc?Math.round(c.ok/venc*1000)/10:null,
+    audits:d.a.length,conf:(okN+nokN)?Math.round(okN/(okN+nokN)*1000)/10:null,hall:d.h.length,abiertos:abiertos.length,cerrados:cerr.length,
+    cierreT:cerr.length?Math.round(cierreT/cerr.length*1000)/10:null,vencH:vencH.length};
+}
+function lpaaMesesDe_(){const r=LPAA.r,out=[];let y=+r.desde.slice(0,4),m=+r.desde.slice(5,7);const yh=+r.hasta.slice(0,4),mh=+r.hasta.slice(5,7);
+  while(y<yh||(y===yh&&m<=mh)){out.push(y+'-'+String(m).padStart(2,'0'));m++;if(m>12){m=1;y++;}if(out.length>36)break;}return out;}
+function lpaaMesTxt_(k,lg){const T=LPAA_TXT[lg],y=k.slice(2,4),m=+k.slice(5,7);return T.meses[m-1]+' '+y;}
+// Cada gráfica regresa {labels:[claves], series:[{n:nombre(es,en,ja)|clave, v:[...], col}] , kind}
+function lpaaCumMes_(d){const ms=lpaaMesesDe_(),z=()=>ms.map(()=>0),s={ok:z(),tarde:z(),mal:z()};
+  d.p.forEach(x=>{const c=lpaaClase_(x,d.hoy,d.ventana),i=ms.indexOf(x.f.slice(0,7));if(i>=0&&s[c])s[c][i]++;});
+  return {labels:ms,mes:1,series:[{n:'atiempo',v:s.ok,col:LPAA_EST.ok},{n:'tarde',v:s.tarde,col:LPAA_EST.tarde},{n:'noreal',v:s.mal,col:LPAA_EST.mal}]};}
+function lpaaPctPor_(d,k){const g={};
+  d.p.forEach(x=>{const c=lpaaClase_(x,d.hoy,d.ventana);if(c==='vent'||c==='fut')return;const key=k==='mes'?x.f.slice(0,7):(x[k]||'');const o=g[key]||(g[key]={t:0,r:0});o.t++;if(c!=='mal')o.r++;});
+  let labels=k==='mes'?lpaaMesesDe_().filter(m=>g[m]):Object.keys(g).sort((a,b)=>(g[a].r/g[a].t)-(g[b].r/g[b].t));
+  return {labels,mes:k==='mes'?1:0,pct:1,series:[{n:'cumpl',v:labels.map(l=>Math.round(g[l].r/g[l].t*1000)/10),extra:labels.map(l=>g[l].r+'/'+g[l].t),col:LPAA_COL[0]}]};}
+function lpaaConfMes_(d){const g={};d.a.forEach(x=>{const m=x.f.slice(0,7),o=g[m]||(g[m]={ok:0,nok:0});o.ok+=x.ok;o.nok+=x.nok;});
+  const labels=lpaaMesesDe_().filter(m=>g[m]&&(g[m].ok+g[m].nok));
+  return {labels,mes:1,pct:1,series:[{n:'conf',v:labels.map(m=>Math.round(g[m].ok/(g[m].ok+g[m].nok)*1000)/10),col:LPAA_COL[2]}]};}
+function lpaaHMes_(d){const ms=lpaaMesesDe_(),a=ms.map(()=>0),c=ms.map(()=>0);
+  d.h.forEach(x=>{const i=ms.indexOf(x.f.slice(0,7));if(i<0)return;if(x.est==='Cerrada')c[i]++;else a[i]++;});
+  return {labels:ms,mes:1,series:[{n:'abiertos',v:a,col:LPAA_COL[1]},{n:'cerrados',v:c,col:LPAA_COL[0]}]};}
+function lpaaCuenta_(arr,k,max){const g={};arr.forEach(x=>{const key=x[k]||'';g[key]=(g[key]||0)+1;});
+  let labels=Object.keys(g).sort((a,b)=>g[b]-g[a]);let vals=labels.map(l=>g[l]);
+  if(max&&labels.length>max){const resto=vals.slice(max-1).reduce((t,v)=>t+v,0);labels=labels.slice(0,max-1).concat(['__otros']);vals=vals.slice(0,max-1).concat([resto]);}
+  return {labels,campo:k,series:[{n:'hall',v:vals,col:LPAA_COL[0]}]};}
+function lpaaTopPreg_(d){const r=lpaaCuenta_(d.h,'q');r.labels=r.labels.slice(0,10);r.series[0].v=r.series[0].v.slice(0,10);r.campo='q';return r;}
+function lpaaEtiq_(G,l,lg){const T=LPAA_TXT[lg];
+  if(l==='__otros')return T.otros; if(l==='')return T.sinDato;
+  if(G.mes)return lpaaMesTxt_(l,lg);
+  if(G.campo==='est')return lpaaEst_(l,lg);
+  if(G.campo==='reac')return 'Reaction '+l;
+  if(G.campo==='q'){const p=(LPAA.r.preguntas||{})[l];const t=p?(lg==='es'?p.es:p.en):'';return l+(t?' · '+(t.length>70?t.slice(0,68)+'…':t):'');}
+  return l;}
+function lpaaSerie_(n,lg){const T=LPAA_TXT[lg];return {atiempo:T.atiempo,tarde:T.tarde,noreal:T.noreal,cumpl:T.cumpl+' %',conf:T.conf,abiertos:T.abiertos,cerrados:T.cerrados,hall:T.hall}[n]||n;}
+function lpaaColores_(G,cfg){   // color por entidad: estatus con sus colores; categorías en orden fijo
+  if(G.campo==='est')return G.labels.map(l=>({Cerrada:LPAA_EST.ok,'Pendiente de validación':LPAA_COL[0],'En proceso':LPAA_EST.tarde,Abierta:LPAA_EST.mal}[l]||'#94A3B8'));
+  return G.labels.map((l,i)=>l==='__otros'?'#94A3B8':LPAA_COL[i%LPAA_COL.length]);
+}
+function lpaaRender(){
+  if(!LPAA.r)return;
+  const d=lpaaDatos_(), K=lpaaKpis_(d), E=escapeHtml, lg=LANG==='en'?'en':'es', T=LPAA_TXT[lg], r=LPAA.r;
+  $('lpaa-sub').textContent=`${T.periodo}: ${r.desde} → ${r.hasta} · ${d.p.length} ${lpaaL('del programa','scheduled')} · ${d.a.length} ${lpaaL('auditorías','audits')} · ${d.h.length} ${lpaaL('hallazgos','findings')}`;
+  const chips=LPAA_FILT.filter(F=>(LPAA.f[F.k]||[]).length).map(F=>`<span class="lpaa-chip"><b>${E(lpaaL(F.l[0],F.l[1]))}:</b> ${E(LPAA.f[F.k].map(v=>F.k==='est'?lpaaEst_(v,lg):v).join(', '))}</span>`);
+  $('lpaa-chips').innerHTML=chips.join('')||`<span class="lpaa-chip lpaa-chip0">${E(T.sinFiltros)}</span>`;
+  const pct=v=>v==null?'—':v+'%', est=(v,b,m)=>v==null?'':(v>=b?'k-ok':v>=m?'k-med':'k-mal');
+  const tile=(lab,val,sub,cls)=>`<div class="lpaa-k ${cls||''}"><div class="lpaa-kl">${E(lab)}</div><div class="lpaa-kv">${val}</div>${sub?`<div class="lpaa-ks">${sub}</div>`:''}</div>`;
+  $('lpaa-kpis').innerHTML=
+    tile(T.cumpl,pct(K.cumpl),`${K.real} ${T.de} ${K.venc} · ${T.atiempo} ${pct(K.atiempo)}`,est(K.cumpl,95,85))+
+    tile(T.noreal,K.c.mal,K.c.vent?`${T.ventana}: ${K.c.vent}`:'',K.c.mal?'k-mal':'')+
+    tile(T.audits,K.audits,'')+
+    tile(T.conf,pct(K.conf),'',est(K.conf,95,85))+
+    tile(T.hall,K.hall,`${T.abiertos} ${K.abiertos} · ${T.cerrados} ${K.cerrados}`)+
+    tile(T.cierreT,pct(K.cierreT),`${T.venc}: ${K.vencH}`,est(K.cierreT,90,75));
+  Object.values(LPAA.charts).forEach(c=>{try{c.destroy();}catch(e){}}); LPAA.charts={};
+  $('lpaa-grid').innerHTML=LPAA_GRAF.map(g=>{
+    const tipo=LPAA.tipos[g.id]||g.tipos[0], inc=LPAA.incluir[g.id]!==false;
+    return `<div class="lpaa-card" data-g="${g.id}">
+      <div class="lpaa-ch"><b>${E(lg==='en'?g.t[1]:g.t[0])}</b>
+        <div class="lpaa-cc"><select class="inp" aria-label="${lpaaL('Tipo de gráfica','Chart type')}" onchange="LPAA.tipos['${g.id}']=this.value;lpaaRender()">${g.tipos.map(t=>`<option value="${t}" ${t===tipo?'selected':''}>${E(lpaaL(LPAA_TIPOS[t][0],LPAA_TIPOS[t][1]))}</option>`).join('')}</select>
+        <button class="btn-g lpaa-tb" title="${lpaaL('Ver datos','Show data')}" onclick="LPAA.tabla['${g.id}']=!LPAA.tabla['${g.id}'];lpaaRender()"><i class="fas fa-table"></i></button>
+        <label class="lpaa-inc" title="${lpaaL('Incluir en la presentación','Include in presentation')}"><input type="checkbox" ${inc?'checked':''} onchange="LPAA.incluir['${g.id}']=this.checked"> PPT</label></div></div>
+      <div class="lpaa-cv"><canvas id="lpaa-c-${g.id}"></canvas></div><div class="lpaa-tab" id="lpaa-t-${g.id}"></div></div>`;
+  }).join('');
+  LPAA_GRAF.forEach(g=>lpaaDibujar_(g,d,lg));
+}
+function lpaaDibujar_(g,d,lg){
+  const G=g.fx(d), tipo=LPAA.tipos[g.id]||g.tipos[0], cv=$('lpaa-c-'+g.id), E=escapeHtml;
+  const vacio=!G.labels.length||G.series.every(s=>s.v.every(v=>!v));
+  const tb=$('lpaa-t-'+g.id);
+  if(LPAA.tabla[g.id]&&!vacio)tb.innerHTML='<table><thead><tr><th></th>'+G.series.map(s=>`<th>${E(lpaaSerie_(s.n,lg))}</th>`).join('')+'</tr></thead><tbody>'+
+    G.labels.map((l,i)=>`<tr><td>${E(lpaaEtiq_(G,l,lg))}</td>${G.series.map(s=>`<td>${s.v[i]}${G.pct?'%':''}${s.extra?' <span style="color:#64748B">('+s.extra[i]+')</span>':''}</td>`).join('')}</tr>`).join('')+'</tbody></table>';
+  if(vacio){cv.parentNode.innerHTML='<div class="lpaa-vacio2">'+E(LPAA_TXT[lg].sinDatos)+'</div>';return;}
+  if(typeof Chart==='undefined'){cv.parentNode.innerHTML='<div class="lpaa-vacio2">'+lpaaL('No se pudo cargar la librería de gráficas (revisa la conexión).','The chart library could not be loaded (check the connection).')+'</div>';return;}
+  const labels=G.labels.map(l=>lpaaEtiq_(G,l,lg)), circ=tipo==='pie'||tipo==='doughnut';
+  const cols=lpaaColores_(G);
+  const datasets=G.series.map(s=>({label:lpaaSerie_(s.n,lg),data:s.v,
+    backgroundColor:circ||(G.series.length===1&&(G.campo==='est'))?cols:s.col,borderColor:circ?'#fff':s.col,borderWidth:circ?2:(tipo==='line'?2:0),
+    borderRadius:tipo==='line'||circ?0:4,pointRadius:tipo==='line'?4:0,tension:0.25,fill:false,maxBarThickness:38}));
+  const ejeVal={beginAtZero:true,grid:{color:'#EEF2F7'},ticks:{color:'#475569',callback:v=>v+(G.pct?'%':'')},max:G.pct?100:undefined,stacked:tipo==='stacked'};
+  const ejeCat={grid:{display:false},ticks:{color:'#334155',autoSkip:false,callback:function(v){const t=this.getLabelForValue(v);return t.length>34?t.slice(0,32)+'…':t;}},stacked:tipo==='stacked'};
+  const horiz=tipo==='barH';
+  LPAA.charts[g.id]=new Chart(cv,{type:circ?tipo:(tipo==='line'?'line':'bar'),data:{labels,datasets},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:horiz?'y':'x',animation:{duration:250},
+      plugins:{legend:{display:G.series.length>1||circ,position:'bottom',labels:{boxWidth:12,color:'#334155'}},
+        tooltip:{callbacks:{label:c=>{const s=G.series[c.datasetIndex];return ' '+c.dataset.label+': '+c.formattedValue+(G.pct?'%':'')+(s.extra?' ('+s.extra[c.dataIndex]+')':'');}}}},
+      scales:circ?{}:(horiz?{x:ejeVal,y:ejeCat}:{x:ejeCat,y:ejeVal})}});
+}
+// ── Presentación ejecutiva (PowerPoint con gráficas nativas, editables) ──
+async function lpaaCargarPptx_(){
+  if(window.PptxGenJS)return true;
+  return new Promise(res=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js';
+    s.onload=()=>res(!!window.PptxGenJS);s.onerror=()=>res(false);document.head.appendChild(s);});
+}
+async function lpaaPresentacion(){
+  if(!LPAA.r){toast(lpaaL('Primero carga los datos','Load the data first'),'err');return;}
+  const btn=$('lpaa-ppt'); btn.disabled=true; const old=btn.innerHTML; btn.innerHTML='<i class="fas fa-spinner fa-spin" style="margin-right:6px"></i>'+lpaaL('Generando…','Building…');
+  try{
+    if(!(await lpaaCargarPptx_())){toast(lpaaL('No se pudo cargar el generador de PowerPoint (revisa la conexión).','The PowerPoint builder could not be loaded (check the connection).'),'err');return;}
+    const lg=$('lpaa-pptlang').value||'es', T=LPAA_TXT[lg], d=lpaaDatos_(), K=lpaaKpis_(d), r=LPAA.r;
+    const pptx=new PptxGenJS(); pptx.layout='LAYOUT_WIDE'; pptx.title=T.titulo; pptx.company='KTMEX';
+    const NAVY='0F2A4A', AZ='1D4ED8', GR='64748B', FONT=lg==='ja'?'Yu Gothic':'Calibri';
+    const pie=(s,n)=>{s.addShape(pptx.ShapeType.rect,{x:0,y:7.1,w:13.33,h:0.4,fill:{color:'F1F5F9'},line:{color:'F1F5F9'}});
+      s.addText('KTMEX · LPA Quality · '+r.desde+' → '+r.hasta,{x:0.4,y:7.12,w:9,h:0.34,fontSize:10,color:GR,fontFace:FONT});
+      s.addText(String(n),{x:12.3,y:7.12,w:0.7,h:0.34,fontSize:10,color:GR,align:'right',fontFace:FONT});};
+    const titulo=(s,t)=>{s.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.33,h:0.08,fill:{color:AZ},line:{color:AZ}});
+      s.addText(t,{x:0.5,y:0.3,w:12.3,h:0.6,fontSize:24,bold:true,color:NAVY,fontFace:FONT});};
+    const filtrosTxt=LPAA_FILT.filter(F=>(LPAA.f[F.k]||[]).length).map(F=>{
+      const lab={es:F.l[0],en:F.l[1],ja:{area:'エリア',nivel:'レベル',aud:'監査員',turno:'シフト',linea:'ライン',maq:'設備',est:'ステータス',resp:'責任エリア',champ:'チャンピオン',cat:'カテゴリ',reac:'リアクション'}[F.k]}[lg];
+      return lab+': '+LPAA.f[F.k].map(v=>F.k==='est'?lpaaEst_(v,lg):v).join(', ');});
+    let n=1;
+    // 1. Portada
+    let s=pptx.addSlide(); s.background={color:NAVY};
+    s.addText('KTMEX',{x:0.6,y:0.6,w:3,h:0.5,fontSize:18,bold:true,color:'FFFFFF',fontFace:FONT});
+    s.addText(T.titulo,{x:0.6,y:2.2,w:12,h:1.1,fontSize:40,bold:true,color:'FFFFFF',fontFace:FONT});
+    s.addText(T.periodo+': '+r.desde+' → '+r.hasta,{x:0.6,y:3.4,w:12,h:0.5,fontSize:20,color:'BFDBFE',fontFace:FONT});
+    s.addText(T.filtros+': '+(filtrosTxt.join(' · ')||T.sinFiltros),{x:0.6,y:4.1,w:12,h:1.4,fontSize:14,color:'E2E8F0',fontFace:FONT,valign:'top'});
+    s.addText(T.generado+': '+(SESSION.user.nombre||'')+' · '+lpaaHoyLocal_(),{x:0.6,y:6.5,w:12,h:0.4,fontSize:12,color:'94A3B8',fontFace:FONT});
+    // 2. Resumen
+    s=pptx.addSlide(); titulo(s,T.resumen); n++;
+    const pc=v=>v==null?'—':v+'%';
+    const tiles=[[T.cumpl,pc(K.cumpl),K.real+' '+T.de+' '+K.venc+' · '+T.atiempo+' '+pc(K.atiempo),K.cumpl],[T.noreal,String(K.c.mal),K.c.vent?T.ventana+': '+K.c.vent:'',null],
+      [T.audits,String(K.audits),'',null],[T.conf,pc(K.conf),'',K.conf],[T.hall,String(K.hall),T.abiertos+' '+K.abiertos+' · '+T.cerrados+' '+K.cerrados,null],[T.cierreT,pc(K.cierreT),T.venc+': '+K.vencH,K.cierreT]];
+    tiles.forEach((t,i)=>{const x=0.5+(i%3)*4.15,y=1.3+Math.floor(i/3)*2.7, col=t[3]==null?NAVY:(t[3]>=90?'15803D':t[3]>=75?'B45309':'B91C1C');
+      s.addShape(pptx.ShapeType.roundRect,{x,y,w:3.9,h:2.4,fill:{color:'F8FAFC'},line:{color:'E2E8F0'},rectRadius:0.12});
+      s.addText(t[0],{x:x+0.25,y:y+0.2,w:3.4,h:0.5,fontSize:13,color:GR,fontFace:FONT});
+      s.addText(t[1],{x:x+0.25,y:y+0.75,w:3.4,h:0.9,fontSize:40,bold:true,color:col,fontFace:FONT});
+      if(t[2])s.addText(t[2],{x:x+0.25,y:y+1.7,w:3.4,h:0.5,fontSize:11,color:GR,fontFace:FONT});});
+    pie(s,n);
+    // 3. Una diapositiva por gráfica elegida
+    const tipoPpt={bar:pptx.ChartType.bar,barH:pptx.ChartType.bar,stacked:pptx.ChartType.bar,line:pptx.ChartType.line,pie:pptx.ChartType.pie,doughnut:pptx.ChartType.doughnut};
+    LPAA_GRAF.forEach(g=>{
+      if(LPAA.incluir[g.id]===false)return;
+      const G=g.fx(d), tipo=LPAA.tipos[g.id]||g.tipos[0];
+      if(!G.labels.length||G.series.every(x=>x.v.every(v=>!v)))return;
+      s=pptx.addSlide(); n++; titulo(s,g.t[{es:0,en:1,ja:2}[lg]]);
+      const labels=G.labels.map(l=>lpaaEtiq_(G,l,lg)), circ=tipo==='pie'||tipo==='doughnut';
+      const data=G.series.map(x=>({name:lpaaSerie_(x.n,lg),labels,values:x.v}));
+      const colores=circ||(G.campo==='est'&&G.series.length===1&&tipo!=='line')?lpaaColores_(G).map(c=>c.replace('#','')):G.series.map(x=>x.col.replace('#',''));
+      const opt={x:0.5,y:1.1,w:8.6,h:5.8,chartColors:colores,showLegend:G.series.length>1||circ,legendPos:'b',legendFontSize:11,legendFontFace:FONT,
+        catAxisLabelFontSize:10,valAxisLabelFontSize:10,catAxisLabelFontFace:FONT,valAxisLabelFontFace:FONT,valGridLine:{color:'E2E8F0',size:0.5},
+        showValue:!circ&&labels.length<=14,dataLabelFontSize:9,dataLabelColor:'334155',dataLabelFormatCode:G.pct?'0.0"%"':'0'};
+      if(tipo==='barH'){opt.barDir='bar';opt.catAxisOrientation='maxMin';opt.valAxisOrientation='minMax';} else if(!circ&&tipo!=='line')opt.barDir='col';
+      if(!circ&&!G.pct)opt.valAxisMinVal=0;
+      if(tipo==='stacked')opt.barGrouping='stacked';
+      if(G.pct&&!circ){opt.valAxisMaxVal=100;opt.valAxisMinVal=0;}
+      if(circ){opt.showPercent=true;opt.showValue=false;opt.dataLabelColor='FFFFFF';opt.dataLabelFontSize=11;opt.dataLabelFormatCode='0%';}
+      if(tipo==='line'){opt.lineSize=2;opt.lineDataSymbolSize=7;}
+      s.addChart(tipoPpt[tipo],data,opt);
+      // lectura clave
+      const lin=[];
+      if(G.series.length===1){const v=G.series[0].v, i1=v.indexOf(Math.max(...v)), i0=v.indexOf(Math.min(...v)), tot=v.reduce((t,x)=>t+x,0);
+        lin.push(T.mayor+': '+labels[i1]+' — '+v[i1]+(G.pct?'%':''));
+        if(labels.length>1)lin.push(T.menor+': '+labels[i0]+' — '+v[i0]+(G.pct?'%':''));
+        if(!G.pct)lin.push(T.total+': '+tot);}
+      else G.series.forEach(x=>lin.push(lpaaSerie_(x.n,lg)+': '+x.v.reduce((t,v)=>t+v,0)));
+      s.addShape(pptx.ShapeType.roundRect,{x:9.4,y:1.1,w:3.4,h:5.8,fill:{color:'F8FAFC'},line:{color:'E2E8F0'},rectRadius:0.1});
+      s.addText([{text:T.clave,options:{bold:true,fontSize:14,color:NAVY,breakLine:true}}].concat(lin.map(t=>({text:t,options:{bullet:true,fontSize:12,color:'334155',breakLine:true}}))),
+        {x:9.6,y:1.3,w:3.0,h:5.4,valign:'top',fontFace:FONT,paraSpaceAfter:6});
+      pie(s,n);
+    });
+    // 4. Hallazgos abiertos y vencidos
+    const ab=d.h.filter(x=>x.est!=='Cerrada').map(x=>Object.assign({dv:x.comp&&x.comp<d.hoy?lpaaDias_(x.comp,d.hoy):0},x))
+      .sort((a,b)=>b.dv-a.dv||String(a.f).localeCompare(String(b.f)));
+    if(ab.length){
+      const porHoja=12;
+      for(let i=0;i<Math.min(ab.length,60);i+=porHoja){
+        s=pptx.addSlide(); n++; titulo(s,T.abiertosT+(ab.length>porHoja?' ('+(i/porHoja+1)+')':''));
+        const hd=T.col.map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:NAVY},fontSize:10}}));
+        const filas=ab.slice(i,i+porHoja).map(x=>{const p=(r.preguntas||{})[x.q];const pt=p?(lg==='es'?p.es:p.en):'';
+          return [x.folio,x.f,x.area,(x.q+(pt?' · '+pt:'')).slice(0,80),x.resp,x.champ,x.comp||'—',x.dv?String(x.dv):'—'].map((t,j)=>({text:String(t||''),options:{fontSize:9,color:j===7&&x.dv?'B91C1C':'334155'}}));});
+        s.addTable([hd].concat(filas),{x:0.4,y:1.1,w:12.5,colW:[1.3,1.0,1.4,3.8,1.6,1.5,1.1,0.8],border:{type:'solid',color:'E2E8F0',pt:0.5},fontFace:FONT,autoPage:false});
+        pie(s,n);
+      }
+    }
+    const nombre='LPA_Presentacion_'+r.desde+'_'+r.hasta+'_'+lg+'.pptx';
+    await pptx.writeFile({fileName:nombre});
+    toast(lpaaL('Presentación generada: ','Presentation ready: ')+nombre,'ok');
+  }catch(e){toast(lpaaL('No se pudo generar: ','Could not build it: ')+e.message,'err');}
+  finally{btn.disabled=false;btn.innerHTML=old;lpaaTraducir_();}
+}
 async function loadLpaQDashboard(){
   // V8.6.0: por omisión se pide solo el mes en curso (más lo vencido de meses
   // anteriores). El backend ya no escribe en la hoja al consultar, por lo que
@@ -8174,6 +8574,8 @@ async function loadLpaQDashboard(){
       (r.programaTotal!==undefined?`<div style="font-size:.68rem;color:#1E40AF;margin-top:5px">Mostrando <b>${r.programaMostrado}</b> de <b>${r.programaTotal}</b> auditorías del programa · ${r.scope==='all'?'año completo':'mes '+(r.month||'')} + pendientes anteriores</div>`:'')+
       (r.avisoCanal?`<div style="font-size:.66rem;color:#475569;margin-top:3px"><i class="fas fa-bell" style="margin-right:4px"></i>${r.avisoCanal}</div>`:'');
     if($('lpaq-admin-pwd-panel'))$('lpaq-admin-pwd-panel').style.display=r.access.qadmin?'':'none';
+    if($('lpaq-analisis-btn')){$('lpaq-analisis-btn').style.display=(r.access.qadmin||r.access.gerencia)?'flex':'none';   // V9.20.6
+      $('lpaq-analisis-btn').querySelectorAll('[data-lpaa]').forEach(el=>{const p=el.getAttribute('data-lpaa').split('|');el.textContent=LANG==='en'?p[1]:p[0];});}
     lpaqRenderMedidores_(r.medidores);
     
     lpaqRenderAnalytics_(r);
@@ -17344,6 +17746,13 @@ const FAC_RELEASE_NOTES={
     'La Válvula de Purga captura volumen de agua purgada en m³ por turno.',
     'Se incorpora el reporte comparativo de Agua de Reposición y Agua de Purga.',
     'El reporte permite consultar tendencias y exportar información a Excel y PDF.'
+  ],
+  '9.20.6':[
+    'LPA: botón «Analizar y presentar» para la administración LPA y la gerencia: filtra el cumplimiento al plan y los hallazgos, elige el tipo de gráfica y genera la presentación ejecutiva en PowerPoint (español, inglés o japonés).'
+  ],
+  '9.20.5':[
+    'Nuevo «WW Dashboard»: el Weekend Work Plan anual con gráficas, plano de zonas y guardias, que se actualiza solo con lo que se declara y se confirma en Weekend Work.',
+    'Lo ven Ingeniería, managers y el técnico administrador; el diseño lo arman Pedro Loya y el técnico administrador y todos ven el mismo.'
   ],
   '9.20.4':[
     'Facilities Board V5.0.1: editor de diseño para mover y redimensionar las secciones, más tipos de gráfica, Gantt con fechas reales y ventanas de información con el texto completo.',
