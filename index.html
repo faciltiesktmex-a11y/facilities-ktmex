@@ -772,7 +772,7 @@ const LPA_AREAS = {
         <i class="fas fa-person-digging" style="margin-right:5px"></i>Mis Actividades
       </button>
       <button onclick="goBoard()" id="nav-board" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s;display:none" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-chart-gantt" style="margin-right:5px"></i>Facilities Board</button>
-      <button onclick="goWwpDashboard()" id="nav-wwp" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s;display:none" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-chart-column" style="margin-right:5px"></i>WW Dashboard</button>
+      <button onclick="goWwpDashboard()" id="nav-wwp" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s;display:none" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-snowflake" style="margin-right:5px"></i>WSD 2026</button>
       <button onclick="goWwAprob()" id="nav-wwaprob" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s;display:none" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-clipboard-check" style="margin-right:5px"></i>Weekend Work (mi área)</button>
       <button onclick="goRFQ()" id="nav-rfq" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s;display:none" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-file-invoice-dollar" style="margin-right:5px"></i>RFQ</button>
       <button onclick="goPreventivo()" id="nav-pm" style="padding:6px 12px;color:#94A3B8;font-size:.78rem;font-weight:500;background:none;border:none;cursor:pointer;border-radius:7px;transition:.15s" onmouseover="this.style.background='rgba(255,255,255,.08)'" onmouseout="this.style.background='none'"><i class="fas fa-screwdriver-wrench" style="margin-right:5px"></i>Preventivo</button>
@@ -2044,6 +2044,21 @@ const LPA_AREAS = {
   <div id="ps-lista" class="card" style="padding:0;overflow-x:auto"></div>
 </div>
 
+<!-- V9.20.7: responsables por área del Portal WSD -->
+<div id="modal-wsdresp" class="modal-bg" style="display:none;z-index:1300">
+  <div class="modal-box" style="max-width:760px;width:96vw;max-height:90vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px">
+      <div><b style="color:#0F2A4A">Portal WSD 2026 · Responsables por área</b>
+        <div style="font-size:.72rem;color:#64748B;margin-top:3px">Cada responsable actualiza el estatus y los asistentes solo de las actividades de su área. Un área puede tener varios responsables. Los nuevos reciben una notificación.</div></div>
+      <button class="btn-g" onclick="$('modal-wsdresp').style.display='none'"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div id="wsdresp-lista"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button class="btn-g" onclick="$('modal-wsdresp').style.display='none'">Cancelar</button>
+      <button class="btn-p" id="wsdresp-guardar" onclick="wsdRespGuardar()"><i class="fas fa-floppy-disk" style="margin-right:6px"></i>Guardar</button>
+    </div>
+  </div>
+</div>
 <div id="modal-ht" class="modal-bg" style="display:none;padding:0">
   <div style="width:100vw;height:100dvh;background:#F1F5F9;display:flex;flex-direction:column">
     <div style="padding:10px 16px;background:#0F2A4A;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -3758,7 +3773,7 @@ let NOTIF_DATA=[]; let NOTIF_TIMER=null; let NOTIF_LAST_UNREAD=0; let NOTIF_CURR
 
 // V8.8.3 — Identificador de la versión de esta interfaz. Sirve para
 // distinguir un problema real de una copia vieja en caché del navegador.
-const FRONTEND_BUILD = '9.20.6';
+const FRONTEND_BUILD = '9.20.7';
 
 let _I18N_APPLYING = false;   // V8.6.5: evita que la traducción se retroalimente
 let LANG = localStorage.getItem('ktmex_lang');
@@ -5095,7 +5110,7 @@ function configureRoleUI() {
   if($('nav-rfq'))$('nav-rfq').style.display=(['ingeniero','compras','manager','tecnico'].includes(role)&&!(SESSION&&SESSION.user&&SESSION.user.soloWeekendWork))?'':'none';
   // V9.6.0: Problem Solving (técnicos e ingenieros) y Facilities Board (editores y consulta de Inagaki y Kojima).
   if($('nav-wwaprob')){const uu=SESSION&&SESSION.user;$('nav-wwaprob').style.display=(role==='aprobador'||role==='ingeniero'||(uu&&uu.aprobadorWW))?'':'none';}   // V9.9.0
-  if($('nav-wwp'))$('nav-wwp').style.display=(role==='ingeniero'||role==='manager'||(role==='tecnico'&&hasAdminPrivilege()))?'':'none';   // V9.20.5: Weekend Work Plan Dashboard
+  if($('nav-wwp'))$('nav-wwp').style.display=['tecnico','ingeniero','manager','lpa','compras'].includes(role)?'':'none';   // V9.20.7: Portal WSD 2026 para todos
   if($('nav-board')){const un=String(SESSION&&SESSION.user&&SESSION.user.username||'').toLowerCase();
     $('nav-board').style.display=(['aramirez','ploya','ainagaki','ykojima'].includes(un)||(role==='tecnico'&&hasAdminPrivilege()))?'':'none';}
   // V9.19.21: MOE · JRA · Facilities en el panel de administradores (Ingeniería, managers y técnico administrador).
@@ -5408,7 +5423,7 @@ async function htAbrir_(ctx){
   $('ht-guardado').textContent=''; $('ht-barra').innerHTML=ctx.barra||''; $('ht-acciones').innerHTML=ctx.acciones||'';
   try{
     const html=await htObtenerHtml_(ctx.archivo), base=new URL('./',window.location.href).href;
-    const cfg={claves:Object.keys(ctx.claves),datos:ctx.datos,idioma:ctx.idioma||'',soloLectura:!ctx.editable,css:ctx.css||'',aviso:ctx.aviso||'',tickets:ctx.tickets||null,bloquearCampos:!!ctx.bloquearCampos};
+    const cfg={claves:Object.keys(ctx.claves),datos:ctx.datos,idioma:ctx.idioma||'',soloLectura:!ctx.editable,css:ctx.css||'',aviso:ctx.aviso||'',tickets:ctx.tickets||null,bloquearCampos:!!ctx.bloquearCampos,extra:ctx.extra||null};
     const puente=`<script>window.__HT=${JSON.stringify(cfg).replace(/</g,'\\u003c')};<\/script><script>(${htPuente_.toString()})();<\/script>`;
     $('ht-frame').srcdoc=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+base+'">'+puente);
     $('ht-cargando').style.display='none'; $('ht-frame').style.display='';
@@ -5519,44 +5534,62 @@ async function psAccion(accion,id){
 
 // ── Facilities Board ────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════
-// V9.20.5 — WEEKEND WORK PLAN DASHBOARD: tablero anual que se alimenta de Weekend Work.
-// El archivo público no trae datos: el servidor manda el histórico + lo del sistema y el diseño compartido.
-// Al guardar se separa: el diseño va a todos; del estado solo se guarda el histórico (lo del sistema se corrige en Weekend Work).
+// V9.20.7 — PORTAL WSD 2026 (reemplaza al WW Dashboard).
+// El archivo público no trae datos: el servidor manda actividades, contactos y fotos, y lo que ya se registró.
+// Dentro del portal, cada lectura o escritura llega aquí (mensaje 'wsd-rpc') y se manda al servidor con la sesión.
+// Cada responsable actualiza el estatus y los asistentes de las actividades de su área.
 // ══════════════════════════════════════════════════════════════
-let WWP_ULT={diseno:'',historico:''};
+const WSD_RPC=['wsdCambios','wsdPut','wsdLog','wsdSubir','wsdArchivo','wsdBorrarArchivo'];
+let WSD_ABIERTO=false;
 async function goWwpDashboard(){
   if(!SESSION){showView('login');return;}
-  const r=await api({action:'getWwpDashboard',token:SESSION.token});
+  let r;try{r=await api({action:'getWsdPortal',token:SESSION.token});}catch(e){toast('Sin conexión: '+e.message,'err');return;}
   if(!r.success){toast(r.error||'No disponible','err');return;}
-  WWP_ULT={diseno:'',historico:''};
-  try{const s0=JSON.parse(r.estado);WWP_ULT=wwpPartes_(s0);}catch(e){}
-  const rs=r.resumen||{};
-  htAbrir_({archivo:'weekend-dashboard.html',
-    claves:{'ktmex_wwp_dashboard_v1':'estado'},
-    datos:{'ktmex_wwp_dashboard_v1':r.estado},
-    idioma:(LANG==='en'&&LANG_JA&&esJapones_())?'ja':LANG,
-    editable:r.puedeEditar,
-    css:r.puedeEditar?'':'.modeb{display:none!important}',
-    aviso:r.puedeEditar?'':'Vista de consulta.',
-    barra:`<b>Weekend Work Plan Dashboard</b> · ${rs.sistema||0} actividades del sistema (${rs.finesSistema||0} fines de semana) + ${rs.historico||0} del histórico${r.guardado?' · diseño guardado '+escapeHtml(fmtDateTime(r.guardado))+(r.por?' por '+escapeHtml(r.por):''):''}`,
-    guardar:wwpGuardar_});
+  const idioma=(LANG==='en'&&LANG_JA&&esJapones_())?'ja':LANG;
+  const nAct=(r.priv&&r.priv.acts||[]).length, rol=r.admin?'administrador':(r.areas.length?'responsable de '+r.areas.join(', '):'consulta');
+  WSD_ABIERTO=true;
+  htAbrir_({archivo:'wsd-portal.html',claves:{},datos:{},idioma,editable:false,
+    extra:Object.assign({},r,{idioma}),
+    barra:`<b>Portal WSD 2026</b> · ${nAct} actividades · ${escapeHtml(rol)}`,
+    acciones:r.admin?`<button class="btn-g" onclick="wsdRespAbrir()"><i class="fas fa-user-check" style="margin-right:5px"></i>Responsables por área</button>`:'',
+    alCerrar:()=>{WSD_ABIERTO=false;}});
 }
-function wwpPartes_(S){
-  const oc=S._histOculto||{acts:[],wks:[]}, dis=Object.assign({},S);
-  ['acts','wks','_histOculto','view'].forEach(k=>delete dis[k]);
-  return {diseno:JSON.stringify(dis),
-    historico:JSON.stringify({acts:(S.acts||[]).filter(a=>a.src!=='sis').concat(oc.acts||[]),wks:(S.wks||[]).filter(w=>w.src!=='sis').concat(oc.wks||[])})};
+window.addEventListener('message',async function(e){
+  const m=e.data||{}; if(m.tipo!=='wsd-rpc'||!WSD_ABIERTO||!HT_CTX||HT_CTX.archivo!=='wsd-portal.html')return;
+  const fr=$('ht-frame'); if(!fr||e.source!==fr.contentWindow)return;
+  let r; if(WSD_RPC.indexOf(m.accion)<0)r={success:false,error:'Acción no permitida'};
+  else{try{r=await api(Object.assign({},m.datos||{},{action:m.accion,token:SESSION.token}));if(r.success&&m.accion==='wsdPut')$('ht-guardado').textContent='Guardado '+new Date().toLocaleTimeString().slice(0,5);}
+    catch(err){r={success:false,code:'unavailable',error:'Sin conexión: '+err.message};}}
+  try{fr.contentWindow.postMessage({tipo:'wsd-rpc-r',id:m.id,r},'*');}catch(err){}
+});
+// Responsables por área (Pedro Loya / técnico administrador)
+let WSD_RESP=null;
+async function wsdRespAbrir(){
+  const r=await api({action:'wsdResponsables',token:SESSION.token});
+  if(!r.success){toast(r.error||'No disponible','err');return;}
+  WSD_RESP={areas:r.areas,usuarios:r.usuarios,asig:{}};
+  r.areas.forEach(a=>WSD_RESP.asig[a]=(r.responsables[a]||[]).map(x=>x.username));
+  Object.keys(r.responsables).forEach(a=>{if(!WSD_RESP.asig[a])WSD_RESP.asig[a]=r.responsables[a].map(x=>x.username);});
+  $('modal-wsdresp').style.display='flex'; wsdRespPintar();
 }
-async function wwpGuardar_(campo,valor){
-  let S; try{S=JSON.parse(valor);}catch(e){return {success:false,error:'Estado no válido'};}
-  const p=wwpPartes_(S), q={action:'guardarWwpDashboard',token:SESSION.token};
-  if(p.diseno!==WWP_ULT.diseno)q.diseno=p.diseno;
-  if(p.historico!==WWP_ULT.historico)q.historico=p.historico;
-  if(q.diseno===undefined&&q.historico===undefined)return {success:true};
-  let r=await api(q);
-  if(!r.success&&r.reduccion&&confirm((r.error||'')+'\n\n¿Guardar de todos modos?')){q.confirmarReduccion=true;r=await api(q);}
-  if(r.success){if(q.diseno!==undefined)WWP_ULT.diseno=p.diseno;if(q.historico!==undefined)WWP_ULT.historico=p.historico;}
-  return r;
+function wsdRespPintar(){
+  const R=WSD_RESP, nom=un=>{const u=R.usuarios.find(x=>x.username===un);return u?u.nombre:un;};
+  const opts=R.usuarios.map(u=>`<option value="${escapeHtml(u.username)}">${escapeHtml(u.nombre)} · ${escapeHtml(u.rol)}${u.depto?' · '+escapeHtml(u.depto):''}</option>`).join('');
+  R.keys=Object.keys(R.asig).sort();
+  $('wsdresp-lista').innerHTML=R.keys.map((a,ai)=>`<div style="display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid #EEF1F6">
+     <b style="font-size:.8rem;color:#0F2A4A;padding-top:5px">${escapeHtml(a)}</b>
+     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">${R.asig[a].map(un=>`<span style="display:inline-flex;align-items:center;gap:4px;background:#E2EAF7;border-radius:999px;padding:3px 6px 3px 10px;font-size:.74rem">${escapeHtml(nom(un))}<button onclick="wsdRespQuitar(${ai},'${escapeHtml(un)}')" style="border:0;background:none;cursor:pointer;color:#64748B" aria-label="Quitar">×</button></span>`).join('')}
+       <select class="inp" style="width:auto;max-width:260px;padding:5px 8px;font-size:.74rem" onchange="wsdRespAgregar(${ai},this.value);this.value=''"><option value="">+ Asignar usuario…</option>${opts}</select></div></div>`).join('')||'<div style="padding:16px;color:#94A3B8">Sin áreas.</div>';
+}
+function wsdRespAgregar(ai,un){const a=WSD_RESP.keys[ai];if(!un)return;if(!WSD_RESP.asig[a].includes(un))WSD_RESP.asig[a].push(un);wsdRespPintar();}
+function wsdRespQuitar(ai,un){const a=WSD_RESP.keys[ai];WSD_RESP.asig[a]=WSD_RESP.asig[a].filter(x=>x!==un);wsdRespPintar();}
+async function wsdRespGuardar(){
+  const b=$('wsdresp-guardar');b.disabled=true;
+  try{const r=await api({action:'wsdResponsables',token:SESSION.token,modo:'guardar',asignaciones:WSD_RESP.asig});
+    if(!r.success){toast(r.error||'No se guardó','err');return;}
+    toast('Responsables guardados. Se avisó a los nuevos.');$('modal-wsdresp').style.display='none';
+    if(HT_CTX&&HT_CTX.archivo==='wsd-portal.html'){htCerrar();goWwpDashboard();}}
+  finally{b.disabled=false;}
 }
 async function goBoard(){
   const r=await api({action:'getFacilitiesBoard',token:SESSION.token});
@@ -7643,7 +7676,7 @@ async function markAllNotificationsReadUI(){if(!SESSION?.token)return;const r=aw
 function showNotificationPopup(n,newCount=1){NOTIF_CURRENT=n;const multi=newCount>1;const title=multi?(LANG==='en'?`You have ${newCount} new notifications`:`Tienes ${newCount} nuevas notificaciones`):notifText(n,'titulo');const msg=multi?(LANG==='en'?'Open the notification center to review the new items.':'Abre el centro de notificaciones para revisar los nuevos avisos.'):notifText(n,'mensaje');$('notif-popup-title').textContent=title;$('notif-popup-msg').textContent=msg;$('notif-popup-open').textContent=multi?(LANG==='en'?'View notifications':'Ver notificaciones'):(LANG==='en'?'View':'Ver');$('modal-notification').style.display='flex';if(NOTIF_SOUND_ENABLED && ['Importante','Crítico','Critico'].includes(String(n.prioridad||'')))playNotificationSound();}
 function closeNotificationPopup(){$('modal-notification').style.display='none';}
 async function openCurrentNotification(){const n=NOTIF_CURRENT;if(!n){closeNotificationPopup();toggleNotificationPanel();return;}if(String(n.leida||'').toUpperCase()!=='TRUE'){await api({action:'markNotificationRead',token:SESSION.token,id:n.id}).catch(()=>{});n.leida='TRUE';NOTIF_LAST_UNREAD=Math.max(0,NOTIF_LAST_UNREAD-1);updateNotificationBadge(NOTIF_LAST_UNREAD);}closeNotificationPopup();openNotificationTarget(n);}
-function openNotificationTarget(n){const p=$('notif-panel');if(p)p.style.display='none';const a=String(n.accion||'');if(a==='compra'){if(SESSION.user.rol==='compras')goComprasRol();else goAdmin();setTimeout(()=>focusNotificationRecord(n),900);return;}if(a==='actividad'){goActividades();setTimeout(()=>focusNotificationRecord(n),900);return;}if(a==='lpa'){goLpaQuality();setTimeout(()=>focusNotificationRecord(n),900);return;}if(a==='plan-diario'){goPlanDiario();return;}if(a==='plataforma'){goPlataforma();setTimeout(()=>showPlatformTab('admin'),500);return;}if(a==='solicitud'){goAdmin();setTimeout(()=>focusNotificationRecord(n),900);return;}toggleNotificationPanel();}
+function openNotificationTarget(n){const p=$('notif-panel');if(p)p.style.display='none';const a=String(n.accion||'');if(a==='wsd'){goWwpDashboard();return;}if(a==='compra'){if(SESSION.user.rol==='compras')goComprasRol();else goAdmin();setTimeout(()=>focusNotificationRecord(n),900);return;}if(a==='actividad'){goActividades();setTimeout(()=>focusNotificationRecord(n),900);return;}if(a==='lpa'){goLpaQuality();setTimeout(()=>focusNotificationRecord(n),900);return;}if(a==='plan-diario'){goPlanDiario();return;}if(a==='plataforma'){goPlataforma();setTimeout(()=>showPlatformTab('admin'),500);return;}if(a==='solicitud'){goAdmin();setTimeout(()=>focusNotificationRecord(n),900);return;}toggleNotificationPanel();}
 function focusNotificationRecord(n){const folio=String(n.folio||'');if(!folio)return;const candidates=[...document.querySelectorAll('tr,.card')].filter(el=>(el.textContent||'').includes(folio));if(candidates[0]){candidates[0].scrollIntoView({behavior:'smooth',block:'center'});candidates[0].style.outline='3px solid #F59E0B';setTimeout(()=>candidates[0].style.outline='',3500);}}
 function playNotificationSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.setValueAtTime(.035,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.16);o.start();o.stop(ctx.currentTime+.16);}catch(e){}}
 document.addEventListener('click',e=>{const p=$('notif-panel'),b=$('notif-bell');if(p&&p.style.display==='block'&&!p.contains(e.target)&&!b?.contains(e.target))p.style.display='none';});
@@ -17746,6 +17779,9 @@ const FAC_RELEASE_NOTES={
     'La Válvula de Purga captura volumen de agua purgada en m³ por turno.',
     'Se incorpora el reporte comparativo de Agua de Reposición y Agua de Purga.',
     'El reporte permite consultar tendencias y exportar información a Excel y PDF.'
+  ],
+  '9.20.7':[
+    'Nuevo «WSD 2026» en el menú (reemplaza al WW Dashboard): el portal del paro de invierno. Cada responsable de área actualiza el estatus de sus actividades y registra quiénes asistieron.'
   ],
   '9.20.6':[
     'LPA: botón «Analizar y presentar» para la administración LPA y la gerencia: filtra el cumplimiento al plan y los hallazgos, elige el tipo de gráfica y genera la presentación ejecutiva en PowerPoint (español, inglés o japonés).'
