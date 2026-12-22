@@ -844,6 +844,16 @@ const LPA_AREAS = {
       <span style="color:#DC2626;font-size:.8rem;font-weight:600">Abrir formulario →</span>
     </div>
 
+    <!-- V9.20.8 — WSD 2026 · registro sin cuenta (código por área) -->
+    <div class="card" style="padding:28px;cursor:pointer;transition:.2s" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)'" onmouseout="this.style.transform='';this.style.boxShadow=''" onclick="showView('wsdpub')">
+      <div style="width:48px;height:48px;background:#E2EAF7;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:14px">
+        <i class="fas fa-snowflake" style="color:#174084;font-size:20px"></i>
+      </div>
+      <h3 style="font-size:1rem;font-weight:700;color:var(--navy);margin:0 0 6px">WSD 2026 · Asistencia</h3>
+      <p style="color:#64748B;font-size:.82rem;margin:0 0 16px">Responsables de área sin usuario: registra quiénes asistieron y el estatus de tus actividades del paro con el código de tu área.</p>
+      <span style="color:#174084;font-size:.8rem;font-weight:600">Entrar con código →</span>
+    </div>
+
     <!-- LPA Card -->
     <div class="card" style="padding:28px;cursor:pointer;transition:.2s" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,.1)'" onmouseout="this.style.transform='';this.style.boxShadow=''" onclick="goLpaSelect()">
       <div style="width:48px;height:48px;background:#F0FDF4;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:14px">
@@ -2046,10 +2056,10 @@ const LPA_AREAS = {
 
 <!-- V9.20.7: responsables por área del Portal WSD -->
 <div id="modal-wsdresp" class="modal-bg" style="display:none;z-index:1300">
-  <div class="modal-box" style="max-width:760px;width:96vw;max-height:90vh;overflow:auto">
+  <div class="card slide" style="width:100%;max-width:760px;padding:22px;max-height:90vh;overflow:auto">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px">
       <div><b style="color:#0F2A4A">Portal WSD 2026 · Responsables por área</b>
-        <div style="font-size:.72rem;color:#64748B;margin-top:3px">Cada responsable actualiza el estatus y los asistentes solo de las actividades de su área. Un área puede tener varios responsables. Los nuevos reciben una notificación.</div></div>
+        <div style="font-size:.72rem;color:#64748B;margin-top:3px">Cada responsable actualiza el estatus y los asistentes solo de las actividades de su área. Un área puede tener varios responsables. Los nuevos reciben una notificación. Quien no tiene usuario entra desde la página principal («WSD 2026 · Asistencia») con el <b>código sin cuenta</b> de su área.</div></div>
       <button class="btn-g" onclick="$('modal-wsdresp').style.display='none'"><i class="fas fa-xmark"></i></button>
     </div>
     <div id="wsdresp-lista"></div>
@@ -2423,6 +2433,51 @@ const LPA_AREAS = {
   <div style="display:flex;justify-content:flex-end;gap:8px;margin:0 0 8px"><button class="btn-g" style="width:auto" onclick="ayIniciar('weekend')"><i class="fas fa-circle-question" style="margin-right:7px;color:#2563EB"></i>Ayuda</button><button class="btn-g" style="width:auto" onclick="wwMisAbrir()"><i class="fas fa-list-check" style="margin-right:7px"></i>Mis actividades</button></div>
     <iframe id="weekend-frame" sandbox="allow-scripts allow-same-origin allow-modals allow-forms allow-downloads allow-popups"
           style="width:100%;height:84vh;min-height:720px;border:1px solid #CBD5E1;border-radius:14px;background:#fff"></iframe>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     V9.20.8 — WSD 2026 · REGISTRO SIN CUENTA
+     El responsable de área sin usuario entra con el código de su área,
+     registra asistentes y estatus con su nombre y firma (como Weekend Work).
+     ══════════════════════════════════════════════════════════ -->
+<div id="view-wsdpub" style="display:none;max-width:1000px;margin:0 auto;padding:20px 16px" class="fade">
+  <div class="card" style="padding:13px 14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <button class="btn-g" onclick="wsdPubSalir();showView('home')"><i class="fas fa-arrow-left" style="margin-right:6px"></i>Inicio</button>
+    <div style="font-size:.85rem;font-weight:700;color:var(--navy)"><i class="fas fa-snowflake" style="margin-right:6px;color:#174084"></i>WSD 2026 · Registro de asistencia</div>
+    <div style="flex:1"></div>
+    <div style="font-size:.68rem;color:#64748B"><i class="fas fa-key" style="margin-right:5px"></i>Sin usuario · con el código de tu área</div>
+  </div>
+  <div id="wsdpub-entrar" class="card" style="padding:22px;max-width:440px;margin:18px auto">
+    <h3 style="font-size:1rem;font-weight:700;color:var(--navy);margin:0 0 6px">Entra con el código de tu área</h3>
+    <p style="font-size:.76rem;color:#64748B;margin:0 0 14px">Pedro Loya (Facilities) entrega un código de 6 dígitos a cada responsable de área. Si tienes usuario del sistema, mejor entra con él a «WSD 2026».</p>
+    <input id="wsdpub-codigo" class="inp" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Código de 6 dígitos" style="font-size:1.2rem;letter-spacing:.3em;text-align:center;margin-bottom:12px" onkeydown="if(event.key==='Enter')wsdPubEntrar()">
+    <button class="btn-p" id="wsdpub-btn" style="width:100%" onclick="wsdPubEntrar()"><i class="fas fa-right-to-bracket" style="margin-right:6px"></i>Entrar</button>
+  </div>
+  <div id="wsdpub-panel" style="display:none"></div>
+</div>
+
+<!-- V9.20.8 — MODAL: registrar asistencia y estatus sin cuenta -->
+<div id="modal-wsdpub" class="modal-bg" style="display:none">
+  <div class="card slide" style="width:100%;max-width:600px;padding:22px;max-height:94vh;overflow:auto">
+    <h3 style="font-size:1rem;font-weight:700;color:var(--navy);margin:0 0 4px"><i class="fas fa-user-check" style="color:#174084;margin-right:8px"></i>Registrar asistencia y estatus</h3>
+    <div id="wsdpub-act" style="font-size:.78rem;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;padding:10px 12px;margin:10px 0 14px"></div>
+    <div id="wsdpub-dias" style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px"></div>
+    <label style="display:block;font-size:.78rem;font-weight:600;color:#334155;margin-bottom:5px">Estatus de la actividad</label>
+    <select id="wsdpub-estatus" class="inp" style="margin-bottom:8px" onchange="wsdPubEstatus_()">
+      <option value="">En proceso (sin cambio de estatus)</option><option value="done">Completado</option><option value="delay">Retraso</option><option value="cancel">Cancelado</option>
+    </select>
+    <textarea id="wsdpub-nota" class="inp" rows="2" placeholder="Comentario (obligatorio si marcas un estatus)" style="resize:vertical;margin-bottom:12px"></textarea>
+    <label style="display:block;font-size:.78rem;font-weight:600;color:#334155;margin-bottom:5px">Tu nombre completo *</label>
+    <input id="wsdpub-firmante" class="inp" placeholder="Nombre y apellidos" style="margin-bottom:12px">
+    <label style="display:block;font-size:.78rem;font-weight:600;color:#334155;margin-bottom:5px">Tu firma *</label>
+    <canvas id="wsdpub-canvas" style="width:100%;height:170px;display:block;background:#fff;border:2px dashed #CBD5E1;border-radius:10px;touch-action:none;cursor:crosshair"></canvas>
+    <div style="font-size:.68rem;color:#94A3B8;margin:5px 0 14px">Firma con el dedo o el mouse dentro del recuadro.</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-g" style="flex:1" onclick="wsdPubFirmaLimpiar()">Limpiar firma</button>
+      <button class="btn-g" style="flex:1" onclick="closeModal('modal-wsdpub')">Cancelar</button>
+      <button class="btn-p" id="wsdpub-guardar" style="flex:1.3;background:#16A34A" onclick="wsdPubGuardar()">Guardar</button>
+    </div>
+  </div>
 </div>
 
 <div id="view-login" style="display:none" class="fade">
@@ -3773,7 +3828,7 @@ let NOTIF_DATA=[]; let NOTIF_TIMER=null; let NOTIF_LAST_UNREAD=0; let NOTIF_CURR
 
 // V8.8.3 — Identificador de la versión de esta interfaz. Sirve para
 // distinguir un problema real de una copia vieja en caché del navegador.
-const FRONTEND_BUILD = '9.20.7';
+const FRONTEND_BUILD = '9.20.8';
 
 let _I18N_APPLYING = false;   // V8.6.5: evita que la traducción se retroalimente
 let LANG = localStorage.getItem('ktmex_lang');
@@ -5171,7 +5226,7 @@ function roleCanView(v) {
   if(['lpa-quality','lpa-quality-form'].includes(v)&&typeof sinQualityLpa_==='function'&&sinQualityLpa_())return false;   // V9.19.14
   // V8.7.1: Weekend Work Request es de acceso libre, así que ningún rol
   // la tiene bloqueada.
-  if(v==='weekend')return true;
+  if(v==='weekend'||v==='wsdpub')return true;   // V9.20.8: registro WSD sin cuenta
   if(v==='ww-aprob'&&SESSION.user&&SESSION.user.aprobadorWW)return true;   // V9.13.0: antes los roles LPA, manager y compras recibían «sin permiso»
   if(role==='manager'){
     // V8.8.0: Inagaki y Kojima entran al panel para firmar su etapa.
@@ -5196,13 +5251,14 @@ function showView(v) {
     if(SESSION?.user?.rol==='manager')v='admin';
     else v=SESSION?.user?.rol==='compras'?'compras-rol':'home';
   }
-  ['home','solicitud','compra','lpa-select','lpa-form','lpa-quality','lpa-quality-form','checklists','actividades','platform','inventario','recepcion-qr','electricas','compras-rol','weekend','login','admin','pm','rfq','ps','ww-aprob'].forEach(x=>{
+  ['home','solicitud','compra','lpa-select','lpa-form','lpa-quality','lpa-quality-form','checklists','actividades','platform','inventario','recepcion-qr','electricas','compras-rol','weekend','wsdpub','login','admin','pm','rfq','ps','ww-aprob'].forEach(x=>{
     const el=$('view-'+x);if(el)el.style.display='none';
   });
   const target=$('view-'+v);if(target)target.style.display='';
   // V8.7.1: la herramienta se carga al entrar y se descarga al salir,
   // para no dejar un iframe de 800 KB vivo en segundo plano.
   if(v==='weekend'){cargarWeekendWorkTool_();cargarConfirmacionWeekend_();cargarPlanPublico_();}
+  if(v==='wsdpub')wsdPubMostrar_();
   else if($('weekend-frame')&&$('weekend-frame').srcdoc)$('weekend-frame').srcdoc='';
   $('btn-logout').style.display=SESSION?'':'none';
   configureRoleUI();
@@ -5567,7 +5623,8 @@ let WSD_RESP=null;
 async function wsdRespAbrir(){
   const r=await api({action:'wsdResponsables',token:SESSION.token});
   if(!r.success){toast(r.error||'No disponible','err');return;}
-  WSD_RESP={areas:r.areas,usuarios:r.usuarios,asig:{}};
+  WSD_RESP={areas:r.areas,usuarios:r.usuarios,asig:{},codigos:{}};
+  try{const c=await api({action:'wsdPubCodigos',token:SESSION.token});if(c.success)WSD_RESP.codigos=c.codigos||{};}catch(e){}
   r.areas.forEach(a=>WSD_RESP.asig[a]=(r.responsables[a]||[]).map(x=>x.username));
   Object.keys(r.responsables).forEach(a=>{if(!WSD_RESP.asig[a])WSD_RESP.asig[a]=r.responsables[a].map(x=>x.username);});
   $('modal-wsdresp').style.display='flex'; wsdRespPintar();
@@ -5577,12 +5634,133 @@ function wsdRespPintar(){
   const opts=R.usuarios.map(u=>`<option value="${escapeHtml(u.username)}">${escapeHtml(u.nombre)} · ${escapeHtml(u.rol)}${u.depto?' · '+escapeHtml(u.depto):''}</option>`).join('');
   R.keys=Object.keys(R.asig).sort();
   $('wsdresp-lista').innerHTML=R.keys.map((a,ai)=>`<div style="display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid #EEF1F6">
-     <b style="font-size:.8rem;color:#0F2A4A;padding-top:5px">${escapeHtml(a)}</b>
+     <div><b style="font-size:.8rem;color:#0F2A4A;padding-top:5px;display:block">${escapeHtml(a)}</b>
+       <div style="font-size:.68rem;color:#64748B;margin-top:4px">Código sin cuenta: ${R.codigos[a]?`<b style="font-size:.86rem;letter-spacing:.12em;color:#174084">${escapeHtml(R.codigos[a])}</b> <a href="javascript:void 0" onclick="wsdCodigo(${ai},'generar')" style="color:#2563EB">nuevo</a> · <a href="javascript:void 0" onclick="wsdCodigo(${ai},'quitar')" style="color:#B91C1C">quitar</a>`:`<a href="javascript:void 0" onclick="wsdCodigo(${ai},'generar')" style="color:#2563EB;font-weight:600">generar</a>`}</div></div>
      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">${R.asig[a].map(un=>`<span style="display:inline-flex;align-items:center;gap:4px;background:#E2EAF7;border-radius:999px;padding:3px 6px 3px 10px;font-size:.74rem">${escapeHtml(nom(un))}<button onclick="wsdRespQuitar(${ai},'${escapeHtml(un)}')" style="border:0;background:none;cursor:pointer;color:#64748B" aria-label="Quitar">×</button></span>`).join('')}
        <select class="inp" style="width:auto;max-width:260px;padding:5px 8px;font-size:.74rem" onchange="wsdRespAgregar(${ai},this.value);this.value=''"><option value="">+ Asignar usuario…</option>${opts}</select></div></div>`).join('')||'<div style="padding:16px;color:#94A3B8">Sin áreas.</div>';
 }
 function wsdRespAgregar(ai,un){const a=WSD_RESP.keys[ai];if(!un)return;if(!WSD_RESP.asig[a].includes(un))WSD_RESP.asig[a].push(un);wsdRespPintar();}
 function wsdRespQuitar(ai,un){const a=WSD_RESP.keys[ai];WSD_RESP.asig[a]=WSD_RESP.asig[a].filter(x=>x!==un);wsdRespPintar();}
+
+// ══════════════════════════════════════════════════════════════
+// V9.20.8 — WSD 2026 · REGISTRO SIN CUENTA (código por área)
+// Solo hoy y días pasados. Un día pasado ya registrado no se corrige aquí.
+// ══════════════════════════════════════════════════════════════
+let WSDP=null, WSDP_CTX=null, wsdpPad=null, wsdpTrazo=false;
+const WSDP_EST={done:['Completado','#16A34A'],delay:['Retraso','#D97706'],resched:['Reagendado','#7C3AED'],cancel:['Cancelado','#DC2626']};
+function wsdPubFecha_(d){const f=new Date(d+'T12:00:00');return f.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});}
+function wsdPubMostrar_(){
+  const c=sessionStorage.getItem('wsdpub_codigo');
+  if(c&&WSDP){wsdPubPintar_();return;}
+  $('wsdpub-entrar').style.display='';$('wsdpub-panel').style.display='none';
+  if(c){$('wsdpub-codigo').value=c;wsdPubEntrar();}
+}
+function wsdPubSalir(){sessionStorage.removeItem('wsdpub_codigo');WSDP=null;if($('wsdpub-codigo'))$('wsdpub-codigo').value='';}
+async function wsdPubEntrar(){
+  const c=String($('wsdpub-codigo').value||'').replace(/\D/g,'');
+  if(c.length!==6){toast('El código tiene 6 dígitos','err');return;}
+  const b=$('wsdpub-btn');b.disabled=true;
+  try{const r=await api({action:'wsdPubEntrar',codigo:c});
+    if(!r.success){toast(r.error||'Código incorrecto','err');sessionStorage.removeItem('wsdpub_codigo');return;}
+    sessionStorage.setItem('wsdpub_codigo',c);WSDP=r;wsdPubPintar_();}
+  catch(e){toast('Sin conexión: '+e.message,'err');}
+  finally{b.disabled=false;}
+}
+function wsdPubPintar_(){
+  const r=WSDP;$('wsdpub-entrar').style.display='none';const box=$('wsdpub-panel');box.style.display='';
+  const pend=r.actividades.reduce((n,a)=>n+a.dias.filter(x=>x.abierto&&!x.registro).length,0);
+  box.innerHTML=`<div class="card" style="padding:16px;border-left:4px solid #174084;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+        <div><h3 style="font-size:.95rem;font-weight:700;color:var(--navy);margin:0">Área: ${escapeHtml(r.area)}</h3>
+          <div style="font-size:.74rem;color:#64748B;margin-top:3px">${r.actividades.length} actividad(es) · hoy ${escapeHtml(wsdPubFecha_(r.hoy))}</div></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="badge ${pend?'b-wait':'b-done'}">${pend?pend+' día(s) por registrar':'Al día'}</span>
+          <button class="btn-g" onclick="wsdPubSalir();wsdPubMostrar_()"><i class="fas fa-right-from-bracket" style="margin-right:5px"></i>Salir</button></div>
+      </div>
+      <p style="font-size:.73rem;color:#475569;margin:9px 0 0">Registra al terminar cada día quiénes asistieron, con tu nombre y tu firma. Puedes corregir lo de hoy hasta las 23:59; lo de días pasados ya registrados solo lo corrige el responsable con usuario o Pedro Loya.</p>
+    </div>`+
+    (r.actividades.length?r.actividades.map(a=>{
+      const e=a.estatus&&WSDP_EST[a.estatus.s];
+      const abiertos=a.dias.filter(x=>x.corregible).length;
+      return `<div class="card" style="padding:14px 16px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+          <div style="flex:1;min-width:220px"><div style="font-size:.84rem;font-weight:700;color:#0F2A4A">#${a.id} ${escapeHtml(a.job)}</div>
+            <div style="font-size:.7rem;color:#64748B">${escapeHtml(a.leader||'—')} · planeado ${a.hc} personas por día</div>
+            ${e?`<div style="margin-top:4px"><span style="background:${e[1]};color:#fff;border-radius:999px;padding:2px 9px;font-size:.68rem;font-weight:700">${e[0]}</span> <span style="font-size:.68rem;color:#64748B">${escapeHtml(a.estatus.note||'')}</span></div>`:''}</div>
+          ${abiertos?`<button class="btn-p" style="background:#16A34A;padding:8px 14px;font-size:.76rem" onclick="wsdPubAbrir(${a.id})">Registrar</button>`:''}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">${a.dias.map(x=>{const g=x.registro;
+          const col=!x.abierto?'#F1F5F9':g?(g.noTrabajo?'#FEF3C7':'#DCFCE7'):'#FEE2E2',tx=!x.abierto?'#94A3B8':g?(g.noTrabajo?'#92400E':'#166534'):'#991B1B';
+          return `<span title="${g?escapeHtml((g.noTrabajo?'No se trabajó: '+g.motivo:g.names.join(', '))+' · '+g.por):''}" style="background:${col};color:${tx};border-radius:8px;padding:4px 8px;font-size:.68rem;font-weight:600">${escapeHtml(wsdPubFecha_(x.d))} · ${!x.abierto?'aún no':g?(g.noTrabajo?'no se trabajó':g.n+' pers.'):'pendiente'}</span>`}).join('')}</div>
+      </div>`}).join(''):'<div class="card" style="padding:20px;color:#94A3B8;text-align:center">Tu área no tiene actividades en el WSD.</div>');
+}
+function wsdPubAbrir(id){
+  const a=WSDP.actividades.find(x=>x.id===id);if(!a)return;
+  WSDP_CTX={id,dias:{}};
+  $('wsdpub-act').innerHTML=`<b>#${a.id} ${escapeHtml(a.job)}</b><br><span style="font-size:.72rem;color:#64748B">${escapeHtml(WSDP.area)} · ${escapeHtml(a.leader||'—')} · planeado ${a.hc} personas por día</span>`;
+  const sug=new Set();WSDP.actividades.forEach(x=>x.dias.forEach(y=>y.registro&&y.registro.names.forEach(n=>sug.add(n))));
+  $('wsdpub-dias').innerHTML=`<datalist id="wsdpub-sug">${[...sug].sort().map(n=>`<option value="${escapeHtml(n)}">`).join('')}</datalist>`+a.dias.filter(x=>x.corregible).map(x=>{
+    const g=x.registro;WSDP_CTX.dias[x.d]={on:!g&&x.d===WSDP.hoy,names:g?g.names.slice():[],noTrabajo:!!(g&&g.noTrabajo),motivo:g?g.motivo:''};if(g)WSDP_CTX.dias[x.d].on=true;
+    return `<div class="wsdp-dia" data-d="${x.d}" style="border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px"></div>`}).join('');
+  if(!Object.keys(WSDP_CTX.dias).length){toast('No hay días por registrar','err');return;}
+  Object.keys(WSDP_CTX.dias).forEach(wsdPubDia_);
+  $('wsdpub-estatus').value='';$('wsdpub-nota').value='';$('wsdpub-firmante').value=sessionStorage.getItem('wsdpub_nombre')||'';
+  $('modal-wsdpub').style.display='flex';setTimeout(wsdPubFirmaInit_,120);
+}
+function wsdPubDia_(d){
+  const x=WSDP_CTX.dias[d],box=document.querySelector('.wsdp-dia[data-d="'+d+'"]');if(!box)return;
+  box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <label style="display:flex;gap:7px;align-items:center;font-size:.8rem;font-weight:700;color:#0F2A4A;cursor:pointer"><input type="checkbox" ${x.on?'checked':''} onchange="WSDP_CTX.dias['${d}'].on=this.checked;wsdPubDia_('${d}')"> ${escapeHtml(wsdPubFecha_(d))}${d===WSDP.hoy?' (hoy)':''}</label>
+      ${x.on?`<label style="font-size:.72rem;color:#92400E;display:flex;gap:5px;align-items:center;cursor:pointer"><input type="checkbox" ${x.noTrabajo?'checked':''} onchange="WSDP_CTX.dias['${d}'].noTrabajo=this.checked;wsdPubDia_('${d}')">No se trabajó este día</label>`:''}
+    </div>`+(!x.on?'':x.noTrabajo?`<textarea class="inp" rows="2" placeholder="¿Por qué no se trabajó? (obligatorio)" style="margin-top:8px;resize:vertical" oninput="WSDP_CTX.dias['${d}'].motivo=this.value">${escapeHtml(x.motivo||'')}</textarea>`:
+    `<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px;padding:6px 8px;border:1px dashed #CBD5E1;border-radius:9px">
+       <span style="font-size:.7rem;font-weight:700;color:#64748B">Asistentes (${x.names.length}):</span>
+       ${x.names.map((n,i)=>`<span style="display:inline-flex;align-items:center;gap:3px;background:#E2EAF7;border-radius:999px;padding:2px 4px 2px 9px;font-size:.74rem">${escapeHtml(n)}<button type="button" onclick="WSDP_CTX.dias['${d}'].names.splice(${i},1);wsdPubDia_('${d}')" style="border:0;background:none;cursor:pointer;color:#64748B" aria-label="Quitar">×</button></span>`).join('')}
+       <input class="wsdp-in" list="wsdpub-sug" placeholder="Nombre y Enter" style="flex:1 1 150px;min-width:120px;border:0;outline:0;font-size:.78rem;padding:4px;background:transparent" onkeydown="if(event.key==='Enter'||event.key===','){event.preventDefault();wsdPubNombre_('${d}',this)}" onchange="if(this.value.trim())wsdPubNombre_('${d}',this)">
+     </div>`);
+}
+function wsdPubNombre_(d,inp){
+  const L=WSDP_CTX.dias[d].names;String(inp.value||'').split(/[,;\n]/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).forEach(n=>{if(!L.some(y=>y.toLowerCase()===n.toLowerCase()))L.push(n.slice(0,80));});
+  wsdPubDia_(d);const ni=document.querySelector('.wsdp-dia[data-d="'+d+'"] .wsdp-in');if(ni)ni.focus();
+}
+function wsdPubEstatus_(){$('wsdpub-nota').placeholder=$('wsdpub-estatus').value?'¿Qué pasó? (obligatorio)':'Comentario (opcional)';}
+function wsdPubFirmaInit_(){
+  const c=$('wsdpub-canvas');if(!c)return;const dpr=window.devicePixelRatio||1,rect=c.getBoundingClientRect();
+  c.width=rect.width*dpr;c.height=rect.height*dpr;wsdpPad=c.getContext('2d');wsdpPad.scale(dpr,dpr);
+  wsdpPad.lineWidth=2.4;wsdpPad.lineCap='round';wsdpPad.lineJoin='round';wsdpPad.strokeStyle='#0F2A4A';wsdpTrazo=false;
+  let pinta=false;const pos=ev=>{const r=c.getBoundingClientRect(),t=ev.touches?ev.touches[0]:ev;return{x:t.clientX-r.left,y:t.clientY-r.top};};
+  const ini=ev=>{ev.preventDefault();pinta=true;wsdpTrazo=true;const p=pos(ev);wsdpPad.beginPath();wsdpPad.moveTo(p.x,p.y);};
+  const mov=ev=>{if(!pinta)return;ev.preventDefault();const p=pos(ev);wsdpPad.lineTo(p.x,p.y);wsdpPad.stroke();};
+  const fin=()=>{pinta=false;};
+  c.onmousedown=ini;c.onmousemove=mov;window.addEventListener('mouseup',fin);
+  c.ontouchstart=ini;c.ontouchmove=mov;c.ontouchend=fin;
+}
+function wsdPubFirmaLimpiar(){const c=$('wsdpub-canvas');if(wsdpPad)wsdpPad.clearRect(0,0,c.width,c.height);wsdpTrazo=false;}
+async function wsdPubGuardar(){
+  // nombres escritos sin Enter también cuentan
+  document.querySelectorAll('#wsdpub-dias .wsdp-in').forEach(i=>{if(i.value.trim()){const d=i.closest('.wsdp-dia').dataset.d;const L=WSDP_CTX.dias[d].names;i.value.split(/[,;]/).map(x=>x.trim()).filter(Boolean).forEach(n=>{if(!L.includes(n))L.push(n)});}});
+  const dias=Object.entries(WSDP_CTX.dias).filter(([d,x])=>x.on).map(([d,x])=>({d,names:x.names,noTrabajo:x.noTrabajo,motivo:x.motivo}));
+  const est=$('wsdpub-estatus').value,nota=$('wsdpub-nota').value.trim(),firmante=$('wsdpub-firmante').value.trim();
+  for(const x of dias){if(x.noTrabajo&&String(x.motivo||'').trim().length<5){toast('Explica por qué no se trabajó el '+wsdPubFecha_(x.d),'err');return;}
+    if(!x.noTrabajo&&!x.names.length){toast('Escribe quiénes asistieron el '+wsdPubFecha_(x.d),'err');return;}}
+  if(!dias.length&&!est){toast('Marca al menos un día o un estatus','err');return;}
+  if(est&&nota.length<5){toast('Explica el estatus en el comentario','err');return;}
+  if(firmante.length<5){toast('Escribe tu nombre completo','err');return;}
+  if(!wsdpTrazo){toast('Falta tu firma','err');return;}
+  const b=$('wsdpub-guardar');b.disabled=true;
+  try{const r=await api({action:'wsdPubGuardar',codigo:sessionStorage.getItem('wsdpub_codigo'),actId:WSDP_CTX.id,dias,estatus:est,nota,firmante,firma:$('wsdpub-canvas').toDataURL('image/png')});
+    if(!r.success){toast(r.error||'No se guardó','err');return;}
+    sessionStorage.setItem('wsdpub_nombre',firmante);WSDP=r;closeModal('modal-wsdpub');wsdPubPintar_();toast('Registro guardado. ¡Gracias!');}
+  catch(e){toast('Sin conexión: '+e.message,'err');}
+  finally{b.disabled=false;}
+}
+// Códigos sin cuenta (en «Responsables por área»)
+async function wsdCodigo(ai,modo){
+  const a=WSD_RESP.keys[ai];if(modo==='quitar'&&!confirm('¿Quitar el código de '+a+'? Ya no podrán entrar con él.'))return;
+  if(modo==='generar'&&WSD_RESP.codigos[a]&&!confirm('¿Generar un código nuevo para '+a+'? El anterior deja de funcionar.'))return;
+  const r=await api({action:'wsdPubCodigos',token:SESSION.token,area:a,modo});
+  if(!r.success){toast(r.error||'No se pudo','err');return;}
+  WSD_RESP.codigos=r.codigos;wsdRespPintar();
+}
 async function wsdRespGuardar(){
   const b=$('wsdresp-guardar');b.disabled=true;
   try{const r=await api({action:'wsdResponsables',token:SESSION.token,modo:'guardar',asignaciones:WSD_RESP.asig});
@@ -17779,6 +17957,9 @@ const FAC_RELEASE_NOTES={
     'La Válvula de Purga captura volumen de agua purgada en m³ por turno.',
     'Se incorpora el reporte comparativo de Agua de Reposición y Agua de Purga.',
     'El reporte permite consultar tendencias y exportar información a Excel y PDF.'
+  ],
+  '9.20.8':[
+    'Página principal: nueva tarjeta «WSD 2026 · Asistencia» para responsables de área sin usuario. Entran con el código de su área y registran quiénes asistieron y el estatus, con su nombre y firma.'
   ],
   '9.20.7':[
     'Nuevo «WSD 2026» en el menú (reemplaza al WW Dashboard): el portal del paro de invierno. Cada responsable de área actualiza el estatus de sus actividades y registra quiénes asistieron.'
