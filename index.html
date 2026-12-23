@@ -471,21 +471,37 @@ body:has(#modal-ht[style*="display: flex"]) #offline-status{display:none!importa
 .home-sec-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .home-sec-head span{font-size:.66rem;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;font-weight:700;white-space:nowrap}
 .home-sec-head::after{content:'';flex:1;height:1px;background:var(--border)}
-.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.card.home-card{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:170px;padding:20px 20px 18px;cursor:pointer;
-  border:1px solid var(--border);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-.card.home-card::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--blue)}
-.card.home-card--op::before{background:#0F766E}
-.card.home-card--adm::before{background:var(--muted)}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+/* V9.20.10 — tarjetas ilustradas, colores por sección: azul, verde y morado */
+.home-card--sol{--hc:#2563EB;--hc-d:#1D4ED8;--hc-bg:#E8F0FE;--hc-tx:#1E40AF;--hc-bd:#BFD3F8}
+.home-card--op{--hc:#259B67;--hc-d:#1E8457;--hc-bg:#E3F6EC;--hc-tx:#166344;--hc-bd:#B7E3CA}
+.home-card--adm{--hc:#5B4FD9;--hc-d:#4A3FC4;--hc-bg:#5B4FD9;--hc-tx:#FFFFFF;--hc-bd:#5B4FD9}
+.card.home-card{position:relative;overflow:hidden;display:flex;flex-direction:column;padding:0;cursor:pointer;border:1px solid var(--border);border-radius:18px;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
 .card.home-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:#BFCDE0}
-.card.home-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.home-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;background:rgba(37,99,235,.08);color:var(--blue);font-size:16px}
-.home-card--op .home-ico{background:rgba(15,118,110,.09);color:#0F766E}
-.home-card--adm .home-ico{background:rgba(102,117,140,.11);color:var(--muted)}
-.home-card h3{margin:0 0 6px;font-weight:700;color:var(--navy);font-size:.98rem;line-height:1.25}
-.home-card p{margin:0 0 14px;color:var(--muted);font-size:.82rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.home-cta{margin-top:auto;color:var(--blue);font-weight:600;font-size:.8rem}
-@media(max-width:900px){.home-wrap{padding:18px 12px 32px!important}.home-hero{padding:22px 20px;border-radius:18px;margin-bottom:18px}.home-title{font-size:1.3rem}.home-grid{grid-template-columns:1fr;gap:10px}.card.home-card{min-height:0}}
+.card.home-card:focus-visible{outline:2px solid var(--hc);outline-offset:2px}
+.home-card-top{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:1px solid var(--border);background:#fff}
+.home-kt{font-weight:800;font-size:.78rem;color:var(--navy);letter-spacing:.02em;padding-right:9px;border-right:1px solid var(--border)}
+.home-kt-name{font-weight:700;font-size:.72rem;color:var(--navy);letter-spacing:.01em;white-space:nowrap}
+.home-tag{margin-left:auto;background:var(--hc-bg);color:var(--hc-tx);border:1px solid var(--hc-bd);border-radius:7px;padding:3px 8px;font-size:.6rem;font-weight:700;
+  letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.home-img{aspect-ratio:16/6.6;overflow:hidden;background:var(--surface-2)}
+.home-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.card.home-card:hover .home-img img{transform:scale(1.03)}
+.home-body{display:flex;flex-direction:column;flex:1;padding:16px 18px 16px}
+.home-card h3{margin:0 0 5px;font-weight:800;color:var(--navy);font-size:1.12rem;line-height:1.25;letter-spacing:-.01em}
+.home-card p{margin:0 0 12px;color:var(--muted);font-size:.83rem;line-height:1.45}
+.home-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.home-chips span{background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:3px 8px;font-size:.68rem;color:#334155;font-weight:500}
+.home-cta{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--hc);color:#fff;border-radius:10px;padding:11px 14px;
+  font-weight:700;font-size:.86rem;box-shadow:0 6px 16px -8px var(--hc);transition:background .18s ease}
+.card.home-card:hover .home-cta{background:var(--hc-d)}
+.home-foot{display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px solid var(--border);background:var(--surface-2);padding:9px 14px;font-size:.7rem;color:var(--muted);text-align:center}
+.home-ico{display:none}
+.card.home-card{container-type:inline-size}
+@container (max-width:400px){.home-kt-name{display:none}.home-tag{max-width:86%}}
+@media(max-width:900px){.home-wrap{padding:18px 12px 32px!important}.home-hero{padding:22px 20px;border-radius:18px;margin-bottom:18px}.home-title{font-size:1.3rem}.home-grid{grid-template-columns:1fr;gap:14px}.card.home-card{min-height:0}}
+@media(max-width:420px){.home-kt-name{display:none}.home-tag{max-width:80%}.home-img{aspect-ratio:16/7.2}}
 @media(max-width:560px){.home-word{font-size:1.2rem}.home-lead{font-size:.82rem}.home-pill{font-size:.64rem}}
 /* Ventanas: cabecera corporativa donde el HTML ya tiene barra de título */
 .modal-box>.modal-head{background:linear-gradient(90deg,var(--navy),var(--navy-2))!important;color:#fff;padding:14px 20px!important;border-radius:20px 20px 0 0;border-bottom:0!important;
@@ -843,7 +859,7 @@ const LPA_AREAS = {
 
 <!-- ══════════════════════════════════ VIEW: HOME ══ -->
 <div id="view-home" class="fade home-wrap">
-  <!-- V9.20.9 — Home corporativo: encabezado con marca y tres secciones -->
+  <!-- V9.20.10 — Inicio con tarjetas ilustradas (imágenes en img/) -->
   <header class="home-hero">
     <div class="home-hero-top">
       <div class="home-brand">
@@ -865,34 +881,59 @@ const LPA_AREAS = {
     <div class="home-sec-head" aria-hidden="true"><span>Solicitudes</span></div>
     <div class="home-grid">
       <div class="card home-card home-card--sol" role="button" tabindex="0" aria-label="Solicitud de Trabajo" onclick="showView('solicitud')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-ico"><i class="fas fa-file-circle-plus" aria-hidden="true"></i></div>
-        <h3>Solicitud de Trabajo</h3>
-        <p>Registra una nueva solicitud de instalación o mantenimiento para Facilities.</p>
-        <span class="home-cta">Abrir formulario →</span>
+        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">SOLICITUDES · Mantenimiento e instalación</span></div>
+        <div class="home-img"><img src="img/home-solicitud.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
+        <div class="home-body">
+          <h3>Solicitud de Trabajo</h3>
+          <p>Registra una nueva solicitud de instalación o mantenimiento para Facilities.</p>
+          <div class="home-chips"><span>Tipo de solicitud</span><span>Fotos y PDF de evidencia</span><span>Estatus por folio</span></div>
+          <span class="home-cta"><i class="fas fa-file-circle-plus" aria-hidden="true"></i>Abrir formulario →</span>
+        </div>
+        <div class="home-foot">Abierto a todo el personal de planta</div>
       </div>
       <div class="card home-card home-card--sol" role="button" tabindex="0" aria-label="Solicitud de Compra" onclick="goCompra()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-ico"><i class="fas fa-cart-flatbed" aria-hidden="true"></i></div>
-        <h3>Solicitud de Compra</h3>
-        <p>Solicita materiales, refacciones o servicios para Facilities.</p>
-        <span class="home-cta">Abrir formulario →</span>
+        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">SOLICITUDES · Materiales y servicios</span></div>
+        <div class="home-img"><img src="img/home-compra.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
+        <div class="home-body">
+          <h3>Solicitud de Compra</h3>
+          <p>Solicita materiales, refacciones o servicios para Facilities.</p>
+          <div class="home-chips"><span>Requiere aprobación</span><span>Materiales y refacciones</span><span>Servicios</span></div>
+          <span class="home-cta"><i class="fas fa-cart-flatbed" aria-hidden="true"></i>Abrir formulario →</span>
+        </div>
+        <div class="home-foot">Consulta aprobaciones, rechazos y motivo</div>
       </div>
       <div class="card home-card home-card--sol" role="button" tabindex="0" aria-label="Weekend Work Request" onclick="showView('weekend')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-ico"><i class="fas fa-calendar-day" aria-hidden="true"></i></div>
-        <h3>Weekend Work Request</h3>
-        <p>Registra los trabajos que tu área realizará en sábado, domingo o día festivo. Abierto a todo el personal de planta.</p>
-        <span class="home-cta">Abrir formulario →</span>
+        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">SOLICITUDES · Trabajos de fin de semana</span></div>
+        <div class="home-img"><img src="img/home-weekend.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
+        <div class="home-body">
+          <h3>Weekend Work Request</h3>
+          <p>Registra los trabajos que tu área realizará en sábado, domingo o día festivo. Abierto a todo el personal de planta.</p>
+          <div class="home-chips"><span>Sábado, domingo y festivos</span><span>Corte: jueves 8:00</span><span>Requiere autorización</span></div>
+          <span class="home-cta"><i class="fas fa-calendar-day" aria-hidden="true"></i>Abrir formulario →</span>
+        </div>
+        <div class="home-foot"><i class="fas fa-clock" aria-hidden="true"></i>Planeación de los trabajos de fin de semana</div>
       </div>
       <div class="card home-card home-card--sol" role="button" tabindex="0" aria-label="WSD 2026 · Asistencia" onclick="showView('wsdpub')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-ico"><i class="fas fa-snowflake" aria-hidden="true"></i></div>
-        <h3>WSD 2026 · Asistencia</h3>
-        <p>Responsables de área sin usuario: registra quiénes asistieron y el estatus de tus actividades del paro con el código de tu área.</p>
-        <span class="home-cta">Entrar con código →</span>
+        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">SOLICITUDES · Asistencia y personal</span></div>
+        <div class="home-img"><img src="img/home-wsd.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
+        <div class="home-body">
+          <h3>WSD 2026 · Asistencia</h3>
+          <p>Responsables de área sin usuario: registra quiénes asistieron y el estatus de tus actividades del paro con el código de tu área.</p>
+          <div class="home-chips"><span>Asistencia por día</span><span>Código de área</span><span>Nombre y firma</span></div>
+          <span class="home-cta"><i class="fas fa-snowflake" aria-hidden="true"></i>Entrar con código →</span>
+        </div>
+        <div class="home-foot">Para responsables de área sin usuario del sistema</div>
       </div>
       <div class="card home-card home-card--sol" role="button" tabindex="0" aria-label="Solicitud de Plataforma" onclick="goPlataforma()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-ico"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></div>
-        <h3>Solicitud de Plataforma</h3>
-        <p>Plataforma Genie Z45: calendario, prioridades, lista de espera, aprobación y checklist digital.</p>
-        <span class="home-cta">Abrir Solicitud de Plataforma →</span>
+        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">SOLICITUDES · Genie Z45</span></div>
+        <div class="home-img"><img src="img/home-plataforma.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
+        <div class="home-body">
+          <h3>Solicitud de Plataforma</h3>
+          <p>Plataforma Genie Z45: calendario, prioridades, lista de espera, aprobación y checklist digital.</p>
+          <div class="home-chips"><span>Equipo: Genie Z45</span><span>Trabajo en alturas</span><span>Disponibilidad en calendario</span></div>
+          <span class="home-cta"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>Abrir Solicitud de Plataforma →</span>
+        </div>
+        <div class="home-foot">Reserva del equipo para trabajos en altura</div>
       </div>
     </div>
   </section>
@@ -901,22 +942,37 @@ const LPA_AREAS = {
     <div class="home-sec-head" aria-hidden="true"><span>Operación</span></div>
     <div class="home-grid">
       <div class="card home-card home-card--op" role="button" tabindex="0" aria-label="Mis Actividades" onclick="goActividades()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-ico"><i class="fas fa-helmet-safety" aria-hidden="true"></i></div>
-        <h3>Mis Actividades</h3>
-        <p>Técnicos: inicia y cierra tus actividades asignadas con evidencia fotográfica.</p>
-        <span class="home-cta">Ver mis actividades →</span>
+        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">OPERACIÓN · Técnicos</span></div>
+        <div class="home-img"><img src="img/home-actividades.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
+        <div class="home-body">
+          <h3>Mis Actividades</h3>
+          <p>Técnicos: inicia y cierra tus actividades asignadas con evidencia fotográfica.</p>
+          <div class="home-chips"><span>Actividades asignadas</span><span>Evidencia fotográfica</span><span>Inicio y cierre</span></div>
+          <span class="home-cta"><i class="fas fa-helmet-safety" aria-hidden="true"></i>Ver mis actividades →</span>
+        </div>
+        <div class="home-foot">Para técnicos de Facilities</div>
       </div>
       <div class="card home-card home-card--op" role="button" tabindex="0" aria-label="Inventario" onclick="goInventario()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-ico"><i class="fas fa-box-open" aria-hidden="true"></i></div>
-        <h3>Inventario</h3>
-        <p>Registra la salida de refacciones de las gavetas ligadas a tu actividad.</p>
-        <span class="home-cta">Abrir inventario →</span>
+        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">OPERACIÓN · Refacciones y stock</span></div>
+        <div class="home-img"><img src="img/home-inventario.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
+        <div class="home-body">
+          <h3>Inventario</h3>
+          <p>Registra la salida de refacciones de las gavetas ligadas a tu actividad.</p>
+          <div class="home-chips"><span>Salida de refacciones</span><span>Control de gavetas</span><span>Stock por código QR</span></div>
+          <span class="home-cta"><i class="fas fa-box-open" aria-hidden="true"></i>Abrir inventario →</span>
+        </div>
+        <div class="home-foot">Registro digital de consumibles y refacciones</div>
       </div>
       <div class="card home-card home-card--op" role="button" tabindex="0" aria-label="Inspecciones Facilities" onclick="goChecklists()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-ico"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i></div>
-        <h3>Inspecciones Facilities</h3>
-        <p>Checklists digitales de subestaciones, bombas, cuarto de máquinas, compresores e inspección general.</p>
-        <span class="home-cta">Abrir inspecciones →</span>
+        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">OPERACIÓN · Subestaciones y bombas</span></div>
+        <div class="home-img"><img src="img/home-inspecciones.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
+        <div class="home-body">
+          <h3>Inspecciones Facilities</h3>
+          <p>Checklists digitales de subestaciones, bombas, cuarto de máquinas, compresores e inspección general.</p>
+          <div class="home-chips"><span>Checklists digitales</span><span>Cuarto de máquinas</span><span>Subestaciones eléctricas</span></div>
+          <span class="home-cta"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i>Abrir inspecciones →</span>
+        </div>
+        <div class="home-foot">Rondas de inspección de equipos críticos</div>
       </div>
     </div>
   </section>
@@ -925,16 +981,26 @@ const LPA_AREAS = {
     <div class="home-sec-head" aria-hidden="true"><span>Calidad y administración</span></div>
     <div class="home-grid">
       <div class="card home-card home-card--adm" role="button" tabindex="0" aria-label="Auditoría LPA" onclick="goLpaSelect()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-ico"><i class="fas fa-clipboard-list" aria-hidden="true"></i></div>
-        <h3>Auditoría LPA</h3>
-        <p>Realiza auditorías por capas en las 5 áreas de Facilities &amp; Utilities.</p>
-        <span class="home-cta">Iniciar auditoría →</span>
+        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">CALIDAD Y ADMINISTRACIÓN · Auditoría por capas</span></div>
+        <div class="home-img"><img src="img/home-lpa.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
+        <div class="home-body">
+          <h3>Auditoría LPA</h3>
+          <p>Realiza auditorías por capas en las 5 áreas de Facilities &amp; Utilities.</p>
+          <div class="home-chips"><span>LPA (Layered Process Audit)</span><span>5 áreas de Facilities</span><span>Calidad y cumplimiento</span></div>
+          <span class="home-cta"><i class="fas fa-clipboard-list" aria-hidden="true"></i>Iniciar auditoría →</span>
+        </div>
+        <div class="home-foot">Auditorías por capas de Facilities y Utilities</div>
       </div>
       <div class="card home-card home-card--adm" role="button" tabindex="0" aria-label="Panel Administrativo" onclick="goAdmin()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-ico"><i class="fas fa-user-shield" aria-hidden="true"></i></div>
-        <h3>Panel Administrativo</h3>
-        <p>Autorización de solicitudes, asignación de técnicos y resultados LPA.</p>
-        <span class="home-cta">Acceder →</span>
+        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">CALIDAD Y ADMINISTRACIÓN · Gestión administrativa</span></div>
+        <div class="home-img"><img src="img/home-admin.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
+        <div class="home-body">
+          <h3>Panel Administrativo</h3>
+          <p>Autorización de solicitudes, asignación de técnicos y resultados LPA.</p>
+          <div class="home-chips"><span>Autorizaciones</span><span>Asignación de técnicos</span><span>Resultados LPA</span></div>
+          <span class="home-cta"><i class="fas fa-user-shield" aria-hidden="true"></i>Acceder →</span>
+        </div>
+        <div class="home-foot">Solo para personal autorizado y supervisores</div>
       </div>
     </div>
   </section>
@@ -3856,7 +3922,7 @@ let NOTIF_DATA=[]; let NOTIF_TIMER=null; let NOTIF_LAST_UNREAD=0; let NOTIF_CURR
 
 // V8.8.3 — Identificador de la versión de esta interfaz. Sirve para
 // distinguir un problema real de una copia vieja en caché del navegador.
-const FRONTEND_BUILD = '9.20.9';
+const FRONTEND_BUILD = '9.20.10';
 
 let _I18N_APPLYING = false;   // V8.6.5: evita que la traducción se retroalimente
 let LANG = localStorage.getItem('ktmex_lang');
@@ -17997,6 +18063,9 @@ const FAC_RELEASE_NOTES={
     'La Válvula de Purga captura volumen de agua purgada en m³ por turno.',
     'Se incorpora el reporte comparativo de Agua de Reposición y Agua de Purga.',
     'El reporte permite consultar tendencias y exportar información a Excel y PDF.'
+  ],
+  '9.20.10':[
+    'Las tarjetas de la pantalla de inicio ahora tienen ilustración, etiquetas de lo que hace cada módulo y un botón grande, con un color por sección: azul en Solicitudes, verde en Operación y morado en Calidad y administración.'
   ],
   '9.20.9':[
     'Pantalla de inicio con diseño corporativo: los accesos se agrupan en Solicitudes, Operación y Calidad y administración. Las ventanas de solicitud, compra, acción correctiva y etiqueta QR tienen cabecera azul marino.'
