@@ -512,6 +512,45 @@ body:has(#modal-ht[style*="display: flex"]) #offline-status{display:none!importa
   color:#fff!important;border-radius:9px!important;cursor:pointer;padding:0!important}
 .modal-close:hover{background:rgba(255,255,255,.2)!important}
 @media(max-width:560px){.modal-box>.modal-head{border-radius:16px 16px 0 0}}
+
+/* V9.20.11 — Fondo de la nave en el inicio, logo KTMEX y barra lateral que se expande */
+body.home-activa::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(243,246,250,.80) 0%,rgba(243,246,250,.88) 38%,rgba(243,246,250,.94) 100%),url("img/home-fondo.webp") center 35%/cover no-repeat}
+body.home-activa{background-color:transparent}
+body.home-activa .home-sec-head span{color:#40506A}
+body.home-activa .home-sec-head::after{background:rgba(64,80,106,.25)}
+.ktx-logo{height:1em;width:auto;display:inline-block;vertical-align:middle}
+.ktx-mark{width:34px;height:34px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ktx-mark .ktx-sim{width:26px;height:26px;object-fit:contain}
+.ktx-plate{display:inline-flex;align-items:center;background:#fff;border-radius:7px;padding:4px 8px}
+.ktx-plate .ktx-logo{height:17px}
+.home-logo-plate{display:inline-flex;align-items:center;background:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.home-logo-plate .ktx-logo{height:30px}
+.home-brand{gap:14px}
+.home-kt{display:inline-flex;align-items:center}
+.home-kt .ktx-logo{height:14px}
+.ktx-form-logo{margin:0 auto 12px}.ktx-form-logo .ktx-logo{height:26px}
+@media (max-width:560px){.home-logo-plate .ktx-logo{height:24px}}
+@media (max-width:1000px){nav .ktx-brand-txt>div{display:none}nav .ktx-plate .ktx-logo{height:15px}}
+@media (min-width:1001px){
+  nav{transition:width .18s ease,box-shadow .18s ease!important;overflow:hidden}
+  nav>div{overflow-x:hidden!important}
+  body.v81-sidebar-collapsed.v92-nav-open nav,body.v92-nav-open nav{width:236px!important;box-shadow:14px 0 36px rgba(5,12,28,.38)!important}
+  body.v92-nav-open #v919-tip{display:none!important}
+  body.v92-nav-open nav>div>div:first-child{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:3px 8px 10px!important}
+  body.v92-nav-open nav>div>div:first-child>div:last-child{display:block!important;font-size:inherit!important}
+  body.v92-nav-open nav>div>div:first-child #v919-net{order:3;margin-left:auto}
+  body.v92-nav-open nav .ktx-mark{display:none!important}
+  body.v92-nav-open nav .ktx-plate .ktx-logo{height:22px}
+  body.v81-sidebar-collapsed.v92-nav-open nav button[id^="nav-"]{font-size:.78rem!important;justify-content:flex-start!important;padding:9px 12px!important;white-space:nowrap}
+  body.v81-sidebar-collapsed.v92-nav-open nav button[id^="nav-"] i{font-size:.82rem!important}
+  body.v81-sidebar-collapsed.v92-nav-open .v81-section{font-size:.60rem!important}
+  body.v81-sidebar-collapsed.v92-nav-open #v81-role-card{font-size:inherit!important;justify-content:flex-start!important;padding:9px 10px!important;border:1px solid rgba(255,255,255,.09)!important;background:rgba(255,255,255,.04)!important}
+  body.v81-sidebar-collapsed.v92-nav-open #v81-role-card>div:last-child{display:block!important}
+  body.v92-nav-open #v81-bottom-tools{flex-direction:row!important;justify-content:flex-start!important;padding-left:6px!important}
+  body.v81-sidebar-collapsed.v92-nav-open #v81-bottom-tools #btn-logout{width:auto!important;font-size:.70rem!important;padding:6px 10px!important;margin-left:auto!important;gap:6px}
+  body.v81-sidebar-collapsed.v92-nav-open #v81-bottom-tools #btn-logout i{margin-right:5px!important}
+}
 </style>
 </head>
 <body>
@@ -798,12 +837,10 @@ const LPA_AREAS = {
 <nav style="background:var(--navy);position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.3)">
   <div style="max-width:1280px;margin:0 auto;padding:0 16px;height:54px;display:flex;align-items:center;justify-content:space-between">
     <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="showView('home')">
-      <div style="width:34px;height:34px;background:#2563EB;border-radius:9px;display:flex;align-items:center;justify-content:center">
-        <i class="fas fa-tools" style="color:#fff;font-size:13px"></i>
-      </div>
-      <div>
-        <div style="font-weight:700;color:#fff;font-size:.88rem;line-height:1.1">KTMEX</div>
-        <div style="color:#64748B;font-size:.68rem">Facilities System</div>
+      <div class="ktx-mark" aria-hidden="true"><img class="ktx-sim" data-ktx="sim" alt="KTMEX"></div>
+      <div class="ktx-brand-txt">
+        <span class="ktx-plate"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span>
+        <div style="color:#8FA3C0;font-size:.66rem;margin-top:3px;letter-spacing:.04em">Facilities System</div>
       </div>
     </div>
     <div style="display:flex;gap:4px;align-items:center">
@@ -863,11 +900,8 @@ const LPA_AREAS = {
   <header class="home-hero">
     <div class="home-hero-top">
       <div class="home-brand">
-        <span class="home-mono" aria-hidden="true">KT</span>
-        <div>
-          <div class="home-word">KTMEX</div>
-          <div class="home-sub">Facilities</div>
-        </div>
+        <span class="home-logo-plate"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span>
+        <div class="home-sub">Facilities</div>
       </div>
       <span class="home-pill"><i class="fas fa-code-branch" aria-hidden="true"></i><span id="home-ver"></span><span class="home-pill-sep" aria-hidden="true"></span><span id="home-fecha"></span></span>
     </div>
@@ -881,7 +915,7 @@ const LPA_AREAS = {
     <div class="home-sec-head" aria-hidden="true"><span>Solicitudes</span></div>
     <div class="home-grid">
       <div class="card home-card home-card--sol" role="button" tabindex="0" aria-label="Solicitud de Trabajo" onclick="showView('solicitud')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">SOLICITUDES · Mantenimiento e instalación</span></div>
+        <div class="home-card-top"><span class="home-kt"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span><span class="home-kt-name">FACILITIES</span><span class="home-tag">SOLICITUDES · Mantenimiento e instalación</span></div>
         <div class="home-img"><img src="img/home-solicitud.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
         <div class="home-body">
           <h3>Solicitud de Trabajo</h3>
@@ -892,7 +926,7 @@ const LPA_AREAS = {
         <div class="home-foot">Abierto a todo el personal de planta</div>
       </div>
       <div class="card home-card home-card--sol" role="button" tabindex="0" aria-label="Solicitud de Compra" onclick="goCompra()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">SOLICITUDES · Materiales y servicios</span></div>
+        <div class="home-card-top"><span class="home-kt"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span><span class="home-kt-name">FACILITIES</span><span class="home-tag">SOLICITUDES · Materiales y servicios</span></div>
         <div class="home-img"><img src="img/home-compra.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
         <div class="home-body">
           <h3>Solicitud de Compra</h3>
@@ -903,7 +937,7 @@ const LPA_AREAS = {
         <div class="home-foot">Consulta aprobaciones, rechazos y motivo</div>
       </div>
       <div class="card home-card home-card--sol" role="button" tabindex="0" aria-label="Weekend Work Request" onclick="showView('weekend')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">SOLICITUDES · Trabajos de fin de semana</span></div>
+        <div class="home-card-top"><span class="home-kt"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span><span class="home-kt-name">FACILITIES</span><span class="home-tag">SOLICITUDES · Trabajos de fin de semana</span></div>
         <div class="home-img"><img src="img/home-weekend.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
         <div class="home-body">
           <h3>Weekend Work Request</h3>
@@ -914,7 +948,7 @@ const LPA_AREAS = {
         <div class="home-foot"><i class="fas fa-clock" aria-hidden="true"></i>Planeación de los trabajos de fin de semana</div>
       </div>
       <div class="card home-card home-card--sol" role="button" tabindex="0" aria-label="WSD 2026 · Asistencia" onclick="showView('wsdpub')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">SOLICITUDES · Asistencia y personal</span></div>
+        <div class="home-card-top"><span class="home-kt"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span><span class="home-kt-name">FACILITIES</span><span class="home-tag">SOLICITUDES · Asistencia y personal</span></div>
         <div class="home-img"><img src="img/home-wsd.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
         <div class="home-body">
           <h3>WSD 2026 · Asistencia</h3>
@@ -925,7 +959,7 @@ const LPA_AREAS = {
         <div class="home-foot">Para responsables de área sin usuario del sistema</div>
       </div>
       <div class="card home-card home-card--sol" role="button" tabindex="0" aria-label="Solicitud de Plataforma" onclick="goPlataforma()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">SOLICITUDES · Genie Z45</span></div>
+        <div class="home-card-top"><span class="home-kt"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span><span class="home-kt-name">FACILITIES</span><span class="home-tag">SOLICITUDES · Genie Z45</span></div>
         <div class="home-img"><img src="img/home-plataforma.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
         <div class="home-body">
           <h3>Solicitud de Plataforma</h3>
@@ -942,7 +976,7 @@ const LPA_AREAS = {
     <div class="home-sec-head" aria-hidden="true"><span>Operación</span></div>
     <div class="home-grid">
       <div class="card home-card home-card--op" role="button" tabindex="0" aria-label="Mis Actividades" onclick="goActividades()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">OPERACIÓN · Técnicos</span></div>
+        <div class="home-card-top"><span class="home-kt"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span><span class="home-kt-name">FACILITIES</span><span class="home-tag">OPERACIÓN · Técnicos</span></div>
         <div class="home-img"><img src="img/home-actividades.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
         <div class="home-body">
           <h3>Mis Actividades</h3>
@@ -953,7 +987,7 @@ const LPA_AREAS = {
         <div class="home-foot">Para técnicos de Facilities</div>
       </div>
       <div class="card home-card home-card--op" role="button" tabindex="0" aria-label="Inventario" onclick="goInventario()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">OPERACIÓN · Refacciones y stock</span></div>
+        <div class="home-card-top"><span class="home-kt"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span><span class="home-kt-name">FACILITIES</span><span class="home-tag">OPERACIÓN · Refacciones y stock</span></div>
         <div class="home-img"><img src="img/home-inventario.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
         <div class="home-body">
           <h3>Inventario</h3>
@@ -964,7 +998,7 @@ const LPA_AREAS = {
         <div class="home-foot">Registro digital de consumibles y refacciones</div>
       </div>
       <div class="card home-card home-card--op" role="button" tabindex="0" aria-label="Inspecciones Facilities" onclick="goChecklists()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">OPERACIÓN · Subestaciones y bombas</span></div>
+        <div class="home-card-top"><span class="home-kt"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span><span class="home-kt-name">FACILITIES</span><span class="home-tag">OPERACIÓN · Subestaciones y bombas</span></div>
         <div class="home-img"><img src="img/home-inspecciones.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
         <div class="home-body">
           <h3>Inspecciones Facilities</h3>
@@ -981,7 +1015,7 @@ const LPA_AREAS = {
     <div class="home-sec-head" aria-hidden="true"><span>Calidad y administración</span></div>
     <div class="home-grid">
       <div class="card home-card home-card--adm" role="button" tabindex="0" aria-label="Auditoría LPA" onclick="goLpaSelect()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">CALIDAD Y ADMINISTRACIÓN · Auditoría por capas</span></div>
+        <div class="home-card-top"><span class="home-kt"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span><span class="home-kt-name">FACILITIES</span><span class="home-tag">CALIDAD Y ADMINISTRACIÓN · Auditoría por capas</span></div>
         <div class="home-img"><img src="img/home-lpa.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
         <div class="home-body">
           <h3>Auditoría LPA</h3>
@@ -992,7 +1026,7 @@ const LPA_AREAS = {
         <div class="home-foot">Auditorías por capas de Facilities y Utilities</div>
       </div>
       <div class="card home-card home-card--adm" role="button" tabindex="0" aria-label="Panel Administrativo" onclick="goAdmin()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
-        <div class="home-card-top"><span class="home-kt">KT</span><span class="home-kt-name">KTMEX FACILITIES</span><span class="home-tag">CALIDAD Y ADMINISTRACIÓN · Gestión administrativa</span></div>
+        <div class="home-card-top"><span class="home-kt"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></span><span class="home-kt-name">FACILITIES</span><span class="home-tag">CALIDAD Y ADMINISTRACIÓN · Gestión administrativa</span></div>
         <div class="home-img"><img src="img/home-admin.webp" alt="" loading="lazy" decoding="async" width="960" height="345"></div>
         <div class="home-body">
           <h3>Panel Administrativo</h3>
@@ -1009,6 +1043,7 @@ const LPA_AREAS = {
 <!-- ══════════════════════════ VIEW: SOLICITUD FORM ══ -->
 <div id="view-solicitud" style="display:none;max-width:580px;margin:0 auto;padding:28px 16px" class="fade"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px"><button id="sol-tab-new" class="btn-p" onclick="showSolicitudTab('new')">Nueva solicitud</button><button id="sol-tab-status" class="btn-g" onclick="showSolicitudTab('status')">Consultar estatus</button><button class="btn-g" style="width:auto;margin-left:8px" onclick="ayIniciar('solicitud')"><i class="fas fa-circle-question" style="margin-right:6px;color:#2563EB"></i>Ayuda</button></div><div id="sol-status-panel" style="display:none"><div class="card" style="padding:18px;margin-bottom:14px"><h3 style="margin:0 0 8px;font-size:1rem">Consultar estatus por folio</h3><p style="font-size:.8rem;color:#64748B">Escribe el folio para conocer el estatus, técnico asignado y motivo del rechazo.</p><div style="display:flex;gap:8px"><input id="sol-status-folio" class="inp" style="flex:1" placeholder="FAC-2026-00025"><button class="btn-p" onclick="consultarSolicitudFolio()">Consultar</button></div></div><div id="sol-status-result"></div></div><div id="sol-new-panel">
   <div style="text-align:center;margin-bottom:24px">
+    <div class="ktx-form-logo"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></div>
     <div style="width:56px;height:56px;background:linear-gradient(135deg,#2563EB,#1D4ED8);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 22px rgba(37,99,235,.28)">
       <i class="fas fa-clipboard-list" style="color:#fff;font-size:20px"></i>
     </div>
@@ -1126,6 +1161,7 @@ const LPA_AREAS = {
 <!-- ══════════════════════ VIEW: SOLICITUD DE COMPRA ══ -->
 <div id="view-compra" style="display:none;max-width:760px;margin:0 auto;padding:28px 16px" class="fade">
   <div style="text-align:center;margin-bottom:24px">
+    <div class="ktx-form-logo"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></div>
     <div style="width:56px;height:56px;background:linear-gradient(135deg,#D97706,#B45309);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 22px rgba(217,119,6,.28)">
       <i class="fas fa-cart-shopping" style="color:#fff;font-size:20px"></i>
     </div>
@@ -1237,6 +1273,7 @@ const LPA_AREAS = {
 <!-- ══════════════════════ VIEW: LPA SELECT AREA ══ -->
 <div id="view-lpa-select" style="display:none;max-width:700px;margin:0 auto;padding:28px 16px" class="fade">
   <div style="text-align:center;margin-bottom:28px">
+    <div class="ktx-form-logo"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></div>
     <div style="width:56px;height:56px;background:linear-gradient(135deg,#16A34A,#15803D);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 22px rgba(22,163,74,.28)">
       <i class="fas fa-clipboard-check" style="color:#fff;font-size:20px"></i>
     </div>
@@ -2442,7 +2479,7 @@ const LPA_AREAS = {
 
   <div id="platform-panel-checklist" style="display:none">
     <div id="platform-check-print" class="card" style="padding:18px">
-      <div style="text-align:center;border-bottom:2px solid #0F2A4A;padding-bottom:10px;margin-bottom:12px"><b style="font-size:1rem">KTMEX · CHECK LIST - INSPECCIÓN PARA USO DE PLATAFORMA ARTICULADA</b><div id="pchk-folio-display" style="font-size:.72rem;color:#64748B;margin-top:3px"></div></div>
+      <div style="text-align:center;border-bottom:2px solid #0F2A4A;padding-bottom:10px;margin-bottom:12px"><img class="ktx-logo" data-ktx="logo" alt="KTMEX" style="height:30px;width:auto;display:block;margin:0 auto 6px"><b style="font-size:1rem">KTMEX · CHECK LIST - INSPECCIÓN PARA USO DE PLATAFORMA ARTICULADA</b><div id="pchk-folio-display" style="font-size:.72rem;color:#64748B;margin-top:3px"></div></div>
       <div class="platform-v2-grid" style="margin-bottom:10px">
         <input id="pchk-jsa" class="inp" placeholder="Folio JSA (opcional)">
         <input id="pchk-operator" class="inp" placeholder="Nombre del operador *">
@@ -2578,6 +2615,7 @@ const LPA_AREAS = {
   <div style="min-height:calc(100vh - 54px);display:flex;align-items:center;justify-content:center;padding:16px">
     <div class="card" style="width:100%;max-width:340px;padding:32px">
       <div style="text-align:center;margin-bottom:24px">
+        <div class="ktx-form-logo"><img class="ktx-logo" data-ktx="logo" alt="KTMEX"></div>
         <div style="width:48px;height:48px;background:var(--navy);border-radius:13px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
           <i class="fas fa-shield-halved" style="color:#fff;font-size:18px"></i>
         </div>
@@ -3122,7 +3160,7 @@ const LPA_AREAS = {
       <div id="inv-qr-item-code" class="mono" style="font-size:1.05rem;font-weight:700;color:var(--navy)"></div>
       <div id="inv-qr-item-desc" style="font-size:.82rem;color:#334155;margin-top:5px"></div>
       <div id="inv-qr-item-location" style="font-size:.72rem;color:#64748B;margin-top:4px"></div>
-      <div style="font-size:.62rem;color:#94A3B8;margin-top:8px">KTMEX-FAC-INV · Facilities</div>
+      <div style="font-size:.62rem;color:#94A3B8;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px"><img class="ktx-logo" data-ktx="logo" alt="KTMEX" style="height:13px;width:auto">KTMEX-FAC-INV · Facilities</div>
     </div>
     <div style="display:flex;gap:8px;padding:0 20px 20px">
       <button class="btn-p" onclick="printInventoryQR()" style="flex:1;background:#059669"><i class="fas fa-print" style="margin-right:7px"></i>Imprimir etiqueta</button>
@@ -3922,7 +3960,7 @@ let NOTIF_DATA=[]; let NOTIF_TIMER=null; let NOTIF_LAST_UNREAD=0; let NOTIF_CURR
 
 // V8.8.3 — Identificador de la versión de esta interfaz. Sirve para
 // distinguir un problema real de una copia vieja en caché del navegador.
-const FRONTEND_BUILD = '9.20.10';
+const FRONTEND_BUILD = '9.20.11';
 
 let _I18N_APPLYING = false;   // V8.6.5: evita que la traducción se retroalimente
 let LANG = localStorage.getItem('ktmex_lang');
@@ -5350,6 +5388,7 @@ function showView(v) {
   });
   const target=$('view-'+v);if(target)target.style.display='';
   if(v==='home')homeEncabezado_();   // V9.20.9
+  document.body.classList.toggle('home-activa',v==='home');   // V9.20.11: fondo de la nave solo en el inicio
   // V8.7.1: la herramienta se carga al entrar y se descarga al salir,
   // para no dejar un iframe de 800 KB vivo en segundo plano.
   if(v==='weekend'){cargarWeekendWorkTool_();cargarConfirmacionWeekend_();cargarPlanPublico_();}
@@ -5742,6 +5781,24 @@ function wsdRespQuitar(ai,un){const a=WSD_RESP.keys[ai];WSD_RESP.asig[a]=WSD_RES
 // Solo hoy y días pasados. Un día pasado ya registrado no se corrige aquí.
 // ══════════════════════════════════════════════════════════════
 
+const KTMEX_LOGO='data:image/png;base64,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';
+const KTMEX_SIMBOLO='data:image/png;base64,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';
+// V9.20.11 — Logo KTMEX (del Facilities Board) en todos los lugares con la leyenda KTMEX. Va incrustado
+// para que salga también en las hojas que se imprimen (se clonan o se abren en otra ventana).
+function ktxLogos_(raiz){(raiz||document).querySelectorAll('img[data-ktx]').forEach(function(i){var u=i.dataset.ktx==='sim'?KTMEX_SIMBOLO:KTMEX_LOGO;if(i.getAttribute('src')!==u)i.setAttribute('src',u);});}
+document.addEventListener('DOMContentLoaded',function(){ktxLogos_();
+  document.body.classList.toggle('home-activa',!!(document.getElementById('view-home')&&document.getElementById('view-home').style.display!=='none'));});
+// Barra lateral: se expande al pasar el cursor y se contrae al retirarlo (se encima, el contenido no se mueve).
+(function(){
+  var tA=null,tC=null;
+  function abrir(){clearTimeout(tC);if(window.innerWidth<=1000)return;tA=setTimeout(function(){document.body.classList.add('v92-nav-open');},110);}
+  function cerrar(r){clearTimeout(tA);tC=setTimeout(function(){document.body.classList.remove('v92-nav-open');},r||220);}
+  function armar(){var nav=document.querySelector('nav');if(!nav||nav.dataset.v92)return;nav.dataset.v92='1';
+    nav.addEventListener('mouseenter',abrir);nav.addEventListener('mouseleave',function(){cerrar();});
+    nav.addEventListener('click',function(e){if(e.target.closest('button,[onclick]'))cerrar(1);});
+    window.addEventListener('resize',function(){if(window.innerWidth<=1000)document.body.classList.remove('v92-nav-open');});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',armar);else armar();
+})();
 // V9.20.9 — Encabezado del inicio: versión, fecha de hoy y, si hay sesión, el nombre.
 function homeEncabezado_(){
   try{
@@ -14984,12 +15041,12 @@ function printInventoryQR() {
     <style>
       body{font-family:Arial,sans-serif;margin:0;display:flex;justify-content:center;padding:24px}
       .label{width:320px;border:2px solid #111827;border-radius:12px;padding:18px;text-align:center}
-      img{width:210px;height:210px}.code{font-size:22px;font-weight:700;margin-top:10px}
+      img.qr{width:210px;height:210px}.lg{height:26px;width:auto;display:block;margin:0 auto 10px}.code{font-size:22px;font-weight:700;margin-top:10px}
       .desc{font-size:14px;margin-top:6px}.loc{font-size:12px;color:#475569;margin-top:5px}
       .foot{font-size:10px;color:#64748B;margin-top:8px}
       @media print{body{padding:0}.label{break-inside:avoid}}
     </style></head><body><div class="label">
-    <img src="${src}"><div class="code">${code}</div><div class="desc">${desc}</div>
+    <img class="lg" src="${KTMEX_LOGO}" alt="KTMEX"><img class="qr" src="${src}"><div class="code">${code}</div><div class="desc">${desc}</div>
     <div class="loc">${location}</div><div class="foot">KTMEX-FAC-INV · Facilities</div>
     </div><script>window.onload=()=>{window.print();};<\/script></body></html>`);
   w.document.close();
@@ -18063,6 +18120,11 @@ const FAC_RELEASE_NOTES={
     'La Válvula de Purga captura volumen de agua purgada en m³ por turno.',
     'Se incorpora el reporte comparativo de Agua de Reposición y Agua de Purga.',
     'El reporte permite consultar tendencias y exportar información a Excel y PDF.'
+  ],
+  '9.20.11':[
+    'La pantalla de inicio tiene de fondo una foto de la nave.',
+    'El logo de KTMEX aparece en la barra lateral, el inicio, los formularios, el acceso administrativo y los formatos impresos (checklist de plataforma y etiqueta QR).',
+    'La barra lateral se expande al pasar el cursor y muestra el nombre de cada opción; se contrae sola al retirarlo.'
   ],
   '9.20.10':[
     'Las tarjetas de la pantalla de inicio ahora tienen ilustración, etiquetas de lo que hace cada módulo y un botón grande, con un color por sección: azul en Solicitudes, verde en Operación y morado en Calidad y administración.'

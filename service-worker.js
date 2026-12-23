@@ -18,13 +18,13 @@
 // V8.8.3: al subir la versión de caché, todos los dispositivos descargan
 // de nuevo la interfaz en su siguiente apertura. Es la forma de descartar
 // que un equipo esté viendo una copia vieja.
-const CACHE = 'ktmex-facilities-v91-9.20.10-20261223';
+const CACHE = 'ktmex-facilities-v92-9.20.11-20261223';
 // V8.7.4: weekend-work.html se sirve aparte de index.html. No entra en el
 // APP_SHELL a propósito: pesa 800 KB y solo lo necesita quien abre ese
 // formulario. La estrategia stale-while-revalidate de más abajo lo cachea
 // la primera vez que alguien lo usa.
 // V9.20.10: ilustraciones de la pantalla de inicio (~440 KB), para que se vean sin conexión.
-const HOME_IMG = ['solicitud','compra','weekend','wsd','plataforma','actividades','inventario','inspecciones','lpa','admin'].map(n => './img/home-' + n + '.webp');
+const HOME_IMG = ['solicitud','compra','weekend','wsd','plataforma','actividades','inventario','inspecciones','lpa','admin'].map(n => './img/home-' + n + '.webp').concat(['./img/home-fondo.webp']);   // V9.20.11: fondo del inicio
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'].concat(HOME_IMG);
 
 self.addEventListener('install', event => {
