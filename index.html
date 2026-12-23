@@ -3960,7 +3960,7 @@ let NOTIF_DATA=[]; let NOTIF_TIMER=null; let NOTIF_LAST_UNREAD=0; let NOTIF_CURR
 
 // V8.8.3 — Identificador de la versión de esta interfaz. Sirve para
 // distinguir un problema real de una copia vieja en caché del navegador.
-const FRONTEND_BUILD = '9.20.11';
+const FRONTEND_BUILD = '9.20.12';
 
 let _I18N_APPLYING = false;   // V8.6.5: evita que la traducción se retroalimente
 let LANG = localStorage.getItem('ktmex_lang');
@@ -5860,7 +5860,7 @@ function wsdPubAbrir(id){
   const a=WSDP.actividades.find(x=>x.id===id);if(!a)return;
   WSDP_CTX={id,dias:{}};
   $('wsdpub-act').innerHTML=`<b>#${a.id} ${escapeHtml(a.job)}</b><br><span style="font-size:.72rem;color:#64748B">${escapeHtml(WSDP.area)} · ${escapeHtml(a.leader||'—')} · planeado ${a.hc} personas por día</span>`;
-  const sug=new Set();WSDP.actividades.forEach(x=>x.dias.forEach(y=>y.registro&&y.registro.names.forEach(n=>sug.add(n))));
+  const sug=new Set(a.crew||[]);WSDP.actividades.forEach(x=>x.dias.forEach(y=>y.registro&&y.registro.names.forEach(n=>sug.add(n))));
   $('wsdpub-dias').innerHTML=`<datalist id="wsdpub-sug">${[...sug].sort().map(n=>`<option value="${escapeHtml(n)}">`).join('')}</datalist>`+a.dias.filter(x=>x.corregible).map(x=>{
     const g=x.registro;WSDP_CTX.dias[x.d]={on:!g&&x.d===WSDP.hoy,names:g?g.names.slice():[],noTrabajo:!!(g&&g.noTrabajo),motivo:g?g.motivo:''};if(g)WSDP_CTX.dias[x.d].on=true;
     return `<div class="wsdp-dia" data-d="${x.d}" style="border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px"></div>`}).join('');
@@ -18120,6 +18120,9 @@ const FAC_RELEASE_NOTES={
     'La Válvula de Purga captura volumen de agua purgada en m³ por turno.',
     'Se incorpora el reporte comparativo de Agua de Reposición y Agua de Purga.',
     'El reporte permite consultar tendencias y exportar información a Excel y PDF.'
+  ],
+  '9.20.12':[
+    'WSD 2026: nueva actividad del área IT, «Instalación de cámaras en BC, Logística y GT» (26 y 27 de diciembre, con XTEL). Al capturar asistentes se sugieren los nombres de la cuadrilla.'
   ],
   '9.20.11':[
     'La pantalla de inicio tiene de fondo una foto de la nave.',

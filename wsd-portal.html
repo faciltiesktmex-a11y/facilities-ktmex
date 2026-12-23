@@ -2951,7 +2951,7 @@ const wsdResp=ar=>{const W=window.__WSD;return ((W&&W.responsables&&W.responsabl
 function wsdBarResp(){const W=window.__WSD,ar=W.areas||[],mine=S.acts.filter(a=>ar.includes(a.area)),sin=mine.filter(a=>!S.stat[a.id]).length;
  return '<div class="infobar">Eres responsable de <b>'+ar.map(esc).join(', ')+'</b> · '+mine.length+' actividades'+(sin?' · <b>'+sin+' sin estatus</b>':'')+'. Toca una actividad de tu área en el Gantt para actualizar su estatus y quién asistió. '+
   ar.map(x=>'<button class="btn sm'+(F.area===x?' pri':'')+'" data-do="wsdArea" data-a="'+esc(x)+'">Ver '+esc(x)+'</button>').join(' ')+(F.area?' <button class="btn sm" data-do="wsdArea" data-a="">Ver todo</button>':'')+'</div>'}
-function wsdSugNames(a){const s=new Set();Object.values(S.att).forEach(m=>Object.values(m||{}).forEach(x=>{const b=byId(x.id);if(b&&(b.id===a.id||b.area===a.area))(x.names||[]).forEach(n=>s.add(n))}));return [...s].sort((x,y)=>x.localeCompare(y,'es'))}
+function wsdSugNames(a){const s=new Set((a&&Array.isArray(a.crew))?a.crew:[]);Object.values(S.att).forEach(m=>Object.values(m||{}).forEach(x=>{const b=byId(x.id);if(b&&(b.id===a.id||b.area===a.area))(x.names||[]).forEach(n=>s.add(n))}));return [...s].sort((x,y)=>x.localeCompare(y,'es'))}
 
 const STS=[['resched','Reagendado','#7c3aed'],['done','Completado','#16a34a'],['delay','Retraso','#d97706'],['cancel','Cancelado','#dc2626']];
 const stInfo=k=>STS.find(x=>x[0]===k);
