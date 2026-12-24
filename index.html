@@ -3960,7 +3960,7 @@ let NOTIF_DATA=[]; let NOTIF_TIMER=null; let NOTIF_LAST_UNREAD=0; let NOTIF_CURR
 
 // V8.8.3 — Identificador de la versión de esta interfaz. Sirve para
 // distinguir un problema real de una copia vieja en caché del navegador.
-const FRONTEND_BUILD = '9.20.12';
+const FRONTEND_BUILD = '9.20.13';
 
 let _I18N_APPLYING = false;   // V8.6.5: evita que la traducción se retroalimente
 let LANG = localStorage.getItem('ktmex_lang');
@@ -5853,7 +5853,7 @@ function wsdPubPintar_(){
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">${a.dias.map(x=>{const g=x.registro;
           const col=!x.abierto?'#F1F5F9':g?(g.noTrabajo?'#FEF3C7':'#DCFCE7'):'#FEE2E2',tx=!x.abierto?'#94A3B8':g?(g.noTrabajo?'#92400E':'#166534'):'#991B1B';
-          return `<span title="${g?escapeHtml((g.noTrabajo?'No se trabajó: '+g.motivo:g.names.join(', '))+' · '+g.por):''}" style="background:${col};color:${tx};border-radius:8px;padding:4px 8px;font-size:.68rem;font-weight:600">${escapeHtml(wsdPubFecha_(x.d))} · ${!x.abierto?'aún no':g?(g.noTrabajo?'no se trabajó':g.n+' pers.'):'pendiente'}</span>`}).join('')}</div>
+          return `<span title="${g?escapeHtml((g.noTrabajo?'No se trabajó: '+g.motivo:g.names.join(', '))+' · '+g.por):''}" style="background:${col};color:${tx};border-radius:8px;padding:4px 8px;font-size:.68rem;font-weight:600">${escapeHtml(wsdPubFecha_(x.d))}${x.ini&&x.fin?' · '+escapeHtml(x.ini+'–'+x.fin):''} · ${!x.abierto?'aún no':g?(g.noTrabajo?'no se trabajó':g.n+' pers.'):'pendiente'}</span>`}).join('')}</div>
       </div>`}).join(''):'<div class="card" style="padding:20px;color:#94A3B8;text-align:center">Tu área no tiene actividades en el WSD.</div>');
 }
 function wsdPubAbrir(id){
@@ -5862,7 +5862,7 @@ function wsdPubAbrir(id){
   $('wsdpub-act').innerHTML=`<b>#${a.id} ${escapeHtml(a.job)}</b><br><span style="font-size:.72rem;color:#64748B">${escapeHtml(WSDP.area)} · ${escapeHtml(a.leader||'—')} · planeado ${a.hc} personas por día</span>`;
   const sug=new Set(a.crew||[]);WSDP.actividades.forEach(x=>x.dias.forEach(y=>y.registro&&y.registro.names.forEach(n=>sug.add(n))));
   $('wsdpub-dias').innerHTML=`<datalist id="wsdpub-sug">${[...sug].sort().map(n=>`<option value="${escapeHtml(n)}">`).join('')}</datalist>`+a.dias.filter(x=>x.corregible).map(x=>{
-    const g=x.registro;WSDP_CTX.dias[x.d]={on:!g&&x.d===WSDP.hoy,names:g?g.names.slice():[],noTrabajo:!!(g&&g.noTrabajo),motivo:g?g.motivo:''};if(g)WSDP_CTX.dias[x.d].on=true;
+    const g=x.registro;WSDP_CTX.dias[x.d]={hor:x.ini&&x.fin?x.ini+'–'+x.fin:'',on:!g&&x.d===WSDP.hoy,names:g?g.names.slice():[],noTrabajo:!!(g&&g.noTrabajo),motivo:g?g.motivo:''};if(g)WSDP_CTX.dias[x.d].on=true;
     return `<div class="wsdp-dia" data-d="${x.d}" style="border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px"></div>`}).join('');
   if(!Object.keys(WSDP_CTX.dias).length){toast('No hay días por registrar','err');return;}
   Object.keys(WSDP_CTX.dias).forEach(wsdPubDia_);
@@ -5872,7 +5872,7 @@ function wsdPubAbrir(id){
 function wsdPubDia_(d){
   const x=WSDP_CTX.dias[d],box=document.querySelector('.wsdp-dia[data-d="'+d+'"]');if(!box)return;
   box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <label style="display:flex;gap:7px;align-items:center;font-size:.8rem;font-weight:700;color:#0F2A4A;cursor:pointer"><input type="checkbox" ${x.on?'checked':''} onchange="WSDP_CTX.dias['${d}'].on=this.checked;wsdPubDia_('${d}')"> ${escapeHtml(wsdPubFecha_(d))}${d===WSDP.hoy?' (hoy)':''}</label>
+      <label style="display:flex;gap:7px;align-items:center;font-size:.8rem;font-weight:700;color:#0F2A4A;cursor:pointer"><input type="checkbox" ${x.on?'checked':''} onchange="WSDP_CTX.dias['${d}'].on=this.checked;wsdPubDia_('${d}')"> ${escapeHtml(wsdPubFecha_(d))}${d===WSDP.hoy?' (hoy)':''}${x.hor?` <span style="font-weight:600;color:#3730A3;background:#E0E7FF;border-radius:99px;padding:1px 8px;font-size:.68rem">${escapeHtml(x.hor)}</span>`:''}</label>
       ${x.on?`<label style="font-size:.72rem;color:#92400E;display:flex;gap:5px;align-items:center;cursor:pointer"><input type="checkbox" ${x.noTrabajo?'checked':''} onchange="WSDP_CTX.dias['${d}'].noTrabajo=this.checked;wsdPubDia_('${d}')">No se trabajó este día</label>`:''}
     </div>`+(!x.on?'':x.noTrabajo?`<textarea class="inp" rows="2" placeholder="¿Por qué no se trabajó? (obligatorio)" style="margin-top:8px;resize:vertical" oninput="WSDP_CTX.dias['${d}'].motivo=this.value">${escapeHtml(x.motivo||'')}</textarea>`:
     `<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px;padding:6px 8px;border:1px dashed #CBD5E1;border-radius:9px">
@@ -18120,6 +18120,12 @@ const FAC_RELEASE_NOTES={
     'La Válvula de Purga captura volumen de agua purgada en m³ por turno.',
     'Se incorpora el reporte comparativo de Agua de Reposición y Agua de Purga.',
     'El reporte permite consultar tendencias y exportar información a Excel y PDF.'
+  ],
+  '9.20.13':[
+    'WSD 2026: los JSA y planes de trabajo cargados ya se pueden ver, abrir en otra pestaña o descargar. El responsable de área ve los documentos de sus actividades.',
+    'WSD 2026: confirmar asistencia o estatus ya no hace que la pantalla se vuelva a dibujar varias veces.',
+    'WSD 2026: horario por día, como en Weekend Work. Cada día de la actividad tiene su inicio y fin, y se ve en el cronograma, en la ficha y en la ventana sin cuenta.',
+    'WSD 2026: se eliminó la actividad #72 del compresor Kaeser, que estaba duplicada. Se conserva la que tiene días programados.'
   ],
   '9.20.12':[
     'WSD 2026: nueva actividad del área IT, «Instalación de cámaras en BC, Logística y GT» (26 y 27 de diciembre, con XTEL). Al capturar asistentes se sugieren los nombres de la cuadrilla.'
